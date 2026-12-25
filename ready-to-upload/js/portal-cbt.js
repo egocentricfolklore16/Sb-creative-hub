@@ -20,12 +20,13 @@ function questionValues(f) {
   return { subject: f.subject.trim(), question: f.question.trim(), options, correct_option: +f.correct, explanation: f.explanation.trim() || null };
 }
 const testForm = (me, classes, t = {}, started) => html`<form id="test"><label>Test name <input name="title" value="${t.title}" required minlength="2" maxlength="140"></label>
-  <label>Who is it for? <select name="class_id" required${attr(started, 'disabled')}>${office(me) ? opts([['', 'All students']], t.class_id || '') : ''}${opts(classes.map(c => [c.id, courseOf(c)]), t.class_id)}</select></label>
+  <label>Who is it for? <select name="class_id"${attr(!office(me), 'required')}${attr(started, 'disabled')}>${office(me) ? opts([['', 'All students']], t.class_id || '') : ''}${opts(classes.map(c => [c.id, courseOf(c)]), t.class_id)}</select></label>
   <div class="pair"><label>Minutes allowed <input type="number" name="minutes" min="1" max="240" value="${t.minutes || 30}" required${attr(started, 'disabled')}></label><label>Tries for each student <input type="number" name="attempts_allowed" min="1" max="50" value="${t.attempts_allowed || 1}" required></label></div>
   <label class="tick"><input type="checkbox" name="shuffle"${attr(t.shuffle ?? true, 'checked')}> Mix the order of the questions for each student</label>${msg}<div class="acts"><button class="btn">${t.id ? 'Save settings' : 'Create test'}</button>${t.id && !started ? html`<button type="button" class="out" id="bin">Delete test</button>` : ''}</div></form>`;
 const testValues = (f, started) => ({ title: f.title.trim(), attempts_allowed: +f.attempts_allowed, shuffle: !!f.shuffle, ...(started ? {} : { class_id: f.class_id || null, minutes: +f.minutes }) });
 const myClassList = async me => ask(await db.from('classes').select('id,name,status,courses(title),class_teachers(teacher_id)').eq('status', 'open').order('starts_on')).filter(c => office(me) || c.class_teachers.some(t => t.teacher_id === me.id));
 const TEST = '*,classes(name,courses(title))';
+const taker = a => a.students?.profiles?.full_name || 'Former student'; // teachers cannot see people who left the class
 
 Object.assign(pages, {
   /* ---------- student ---------- */
@@ -41,11 +42,13 @@ Object.assign(pages, {
     shell(me, 'CBT practice', 'Timed tests, marked as soon as you hand in.', html`<section class="wrap">${list.length ? html`<div class="tests">${list.map(card)}</div>` : html`<p class="empty">No tests yet. They will show here when your teacher opens one.</p>`}</section>`);
   },
   async sit(me) {
+    await rpc('close_cbt_attempts'); // a try whose time ran out is marked first, so opening this page never starts a new one
     const id = idIn(), t = id && ask(await db.from('cbt_tests').select(TEST + ',cbt_attempts(submitted_at)').eq('id', id).maybeSingle());
     if (!t) return shell(me, 'Not found', '', html`<section class="wrap"><p>That test is not open to you. <a href="cbt.html">Back to CBT practice</a></p></section>`);
-    if (t.cbt_attempts.some(a => !a.submitted_at)) return sitting(me, id, await rpc('start_cbt_attempt', { p_test: id }));
+    if (t.cbt_attempts.some(a => !a.submitted_at)) return sitting(await rpc('start_cbt_attempt', { p_test: id }));
+    if (t.cbt_attempts.length >= t.attempts_allowed) return location.replace(P + 'cbt.html'); // no tries left: show the results
     shell(me, t.title, forWhom(t), html`<section class="wrap"><div class="ready"><h2>Before you start</h2><ul><li>You will have <b>${plural(t.minutes, 'minute')}</b> for <b>${plural(t.question_count, 'question')}</b>.</li><li>The clock starts when you press the button. It keeps running if you close the page.</li><li>Your answers save as you go. If your phone goes off, open the test again and continue.</li><li>When the time ends, the test is handed in for you.</li></ul><form>${msg}<div class="acts"><button class="btn">Start the clock</button><a class="btn line" href="cbt.html">Not now</a></div></form></div></section>`);
-    onSubmit($('main form'), async () => sitting(me, id, await rpc('start_cbt_attempt', { p_test: id })));
+    onSubmit($('main form'), async () => sitting(await rpc('start_cbt_attempt', { p_test: id })));
   },
   async cbtresult(me) {
     const id = idIn(), r = id && await rpc('review_cbt_attempt', { p_attempt: id }), mine = !staff(me);
@@ -70,13 +73,14 @@ Object.assign(pages, {
     const [classes, chosen, bank, tries, answers] = await Promise.all([myClassList(me), db.from('cbt_test_questions').select('question_id,position,cbt_questions(*)').eq('test_id', id).order('position').then(ask), every(() => db.from('cbt_questions').select('*').eq('retired', false).order('subject').order('created_at').order('id')),
       every(() => db.from('cbt_attempts').select('*,students(student_no,profiles(full_name))').eq('test_id', id).order('started_at').order('id')), every(() => db.from('cbt_answers').select('question_id,is_correct,cbt_attempts!inner(test_id,submitted_at)').eq('cbt_attempts.test_id', id).not('cbt_attempts.submitted_at', 'is', null).order('attempt_id').order('question_id'))]);
     if (t.classes && !classes.some(c => c.id === t.class_id)) classes.push({ id: t.class_id, ...t.classes });
-    const started = tries.length > 0, picked = new Set(chosen.map(q => q.question_id)), done = tries.filter(a => a.submitted_at), people = Object.values(by(tries, a => a.student_id)).sort((a, b) => a[0].students.profiles.full_name.localeCompare(b[0].students.profiles.full_name));
+    bank.push(...chosen.map(q => q.cbt_questions).filter(q => q.retired)); // still in this test, so it must be possible to untick it
+    const started = tries.length > 0, picked = new Set(chosen.map(q => q.question_id)), done = tries.filter(a => a.submitted_at), people = Object.values(by(tries, a => a.student_id)).sort((a, b) => taker(a[0]).localeCompare(taker(b[0])));
     const right = q => answers.filter(a => a.question_id === q && a.is_correct).length, hard = chosen.map(q => ({ ...q.cbt_questions, right: right(q.question_id) })).sort((a, b) => a.right - b.right);
     shell(me, t.title, `${forWhom(t)}. ${plural(t.question_count, 'question')}, ${plural(t.minutes, 'minute')}.`, html`<section class="wrap two wide"><div>
       ${started ? html`<h2>Results</h2><div class="nums gap-s"><div><b>${done.length ? Math.round(done.reduce((s, a) => s + 100 * a.score / a.total, 0) / done.length) + '%' : 'None yet'}</b>Average score</div><div><b>${people.length}</b>${people.length === 1 ? 'Student' : 'Students'} took it</div></div>
-        <table class="gap-s"><thead><tr><th>Student</th><th>Best</th><th>Tries</th></tr></thead><tbody>${people.map(l => { const d = l.filter(a => a.submitted_at), best = d.reduce((m, a) => !m || a.score > m.score ? a : m, null); return html`<tr><th scope="row">${l[0].students.profiles.full_name}</th><td data-l="Best">${best ? `${best.score} of ${best.total}, ${share(best)}` : '-'}</td><td>${l.map(a => a.submitted_at ? html`<a href="cbt-result.html?id=${a.id}">${when(a.started_at)}</a><br>` : html`<span class="tag k-holiday">Writing now</span>`)}</td></tr>`; })}</tbody></table>
+        <table class="gap-s"><thead><tr><th>Student</th><th>Best</th><th>Tries</th></tr></thead><tbody>${people.map(l => { const d = l.filter(a => a.submitted_at), best = d.reduce((m, a) => !m || a.score > m.score ? a : m, null); return html`<tr><th scope="row">${taker(l[0])}</th><td data-l="Best">${best ? `${best.score} of ${best.total}, ${share(best)}` : '-'}</td><td>${l.map(a => a.submitted_at ? html`<a href="cbt-result.html?id=${a.id}">${when(a.started_at)}</a><br>` : html`<span class="tag k-holiday">Writing now</span>`)}</td></tr>`; })}</tbody></table>
         ${done.length ? html`<h2 class="gap">Hardest questions first</h2><dl class="people">${hard.map(q => html`<dt>${cut(q.question)}</dt><dd>${Math.round(100 * q.right / done.length)}% right</dd>`)}</dl>` : ''}`
-      : html`<h2>Questions (<span id="n">${picked.size}</span> chosen)</h2>${bank.length ? html`<form id="pick"><label>Show <select id="subject"><option value="">All subjects</option>${opts([...new Set(bank.map(q => q.subject))].map(s => [s, s]))}</select></label><div class="picks">${bank.map(q => html`<label class="tick" data-s="${q.subject}"><input type="checkbox" value="${q.id}"${attr(picked.has(q.id), 'checked')}><span>${cut(q.question, 160)}<small>${q.subject}. Answer: ${cut(q.options[q.correct_option - 1], 60)}</small></span></label>`)}</div>${msg}<div class="stick"><button class="btn">Save questions</button></div></form>` : html`<p class="empty">The question bank is empty. <a href="questions.html">Write some questions</a> first.</p>`}`}</div>
+      : html`<h2>Questions (<span id="n">${picked.size}</span> chosen)</h2>${bank.length ? html`<form id="pick"><label>Show <select id="subject"><option value="">All subjects</option>${opts([...new Set(bank.map(q => q.subject))].map(s => [s, s]))}</select></label><div class="picks">${bank.map(q => html`<label class="tick" data-s="${q.subject}"><input type="checkbox" value="${q.id}"${attr(picked.has(q.id), 'checked')}><span>${cut(q.question, 160)}<small>${q.retired ? 'Retired. ' : ''}${q.subject}. Answer: ${cut(q.options[q.correct_option - 1], 60)}</small></span></label>`)}</div>${msg}<div class="stick"><button class="btn">Save questions</button></div></form>` : html`<p class="empty">The question bank is empty. <a href="questions.html">Write some questions</a> first.</p>`}`}</div>
       <div><h2>${t.published ? 'Open to students' : 'Closed'}</h2><form id="open"><p class="meta">${t.published ? 'Closing it stops new tries. Anyone writing now can finish.' : 'Students cannot see this test yet.'}</p>${msg}<div><button class="btn${t.published ? ' line' : ''}">${t.published ? 'Close the test' : 'Open to students'}</button></div></form>
       <h2 class="gap">Settings</h2>${started ? html`<p class="meta" style="margin-top:12px">Students have started, so the class, time and questions are fixed.</p>` : ''}${testForm(me, classes, t, started)}</div></section>`, html`<a class="btn" href="questions.html">Question bank</a>`);
     onSubmit($('#open'), async () => {
@@ -117,9 +121,10 @@ Object.assign(pages, {
 });
 
 /* ---------- the test screen ---------- */
-function sitting(me, testId, s) {
+function sitting(s) {
   const qs = s.questions, chosen = Object.fromEntries(qs.filter(q => q.chosen).map(q => [q.id, q.chosen])), unsent = new Map();
-  let end = Date.now() + s.seconds_left * 1000, at = Math.max(0, qs.findIndex(q => !q.chosen)), busy = false, finishing = false, over = false;
+  const end = Date.now() + s.seconds_left * 1000;
+  let at = Math.max(0, qs.findIndex(q => !q.chosen)), busy = false, finishing = false, over = false;
   document.title = s.title;
   put(document.body, html`<div class="sit"><header><div class="wrap"><h1>${s.title}</h1><p class="clock" role="timer"></p><button type="button" class="btn" id="hand">Hand in</button></div></header>
     <main class="wrap"><section id="q" tabindex="-1"></section><nav aria-label="Questions" class="grid">${qs.map((q, i) => html`<button type="button" data-go="${i}">${i + 1}</button>`)}</nav></main><p id="net" role="status"></p></div>`);
@@ -150,7 +155,9 @@ function sitting(me, testId, s) {
       net('Handing in your test...');
       const { error } = await db.rpc('submit_cbt_attempt', { p_attempt: s.attempt, p_answers: chosen });
       if (!error) { over = true; clearInterval(tick); clearInterval(retry); return location.replace(`${P}cbt-result.html?id=${s.attempt}`); }
-      console.error(error); net('Could not hand in yet. Keep this page open. Trying again.'); await new Promise(r => setTimeout(r, 4000));
+      console.error(error);
+      if (error.code === '42501') { over = true; clearInterval(tick); clearInterval(retry); return net('This account cannot hand in the test. Please contact the office.'); }
+      net('Could not hand in yet. Keep this page open. Trying again.'); await new Promise(r => setTimeout(r, 4000));
     }
   };
   const time = () => { const left = Math.max(0, Math.ceil((end - Date.now()) / 1000)), c = $('.clock'), h = Math.floor(left / 3600), two = n => String(n).padStart(2, '0'); c.textContent = (h ? h + ':' : '') + two(Math.floor(left % 3600 / 60)) + ':' + two(left % 60); c.classList.toggle('low', left <= 60); if (!left) finish(); };
@@ -158,8 +165,8 @@ function sitting(me, testId, s) {
   $('#q').onchange = e => choose(+e.target.value);
   document.onkeydown = e => { if (e.ctrlKey || e.metaKey || e.altKey || finishing) return; const k = e.key.toUpperCase(), i = LETTER.indexOf(k); if (k.length !== 1) return; if (i >= 0) choose(i + 1); else if (k === 'N') go(at + 1); else if (k === 'P') go(at - 1); };
   $('#hand').onclick = () => { const left = qs.filter(q => !chosen[q.id]).length; if (confirm(`${left ? `${plural(left, 'question is', 'questions are')} not answered. ` : ''}Hand in your test now? You cannot change it after this.`)) finish(); };
-  // Coming back after the phone slept: ask the server how much time is really left.
-  document.onvisibilitychange = async () => { if (document.hidden || finishing) return; const { data } = await db.rpc('start_cbt_attempt', { p_test: testId }); if (data?.attempt === s.attempt) end = Date.now() + data.seconds_left * 1000; time(); send(); };
+  // Coming back after the phone slept. This only reads: start_cbt_attempt would begin a new try if this one has ended.
+  document.onvisibilitychange = async () => { if (document.hidden || finishing) return; time(); send(); const { data } = await db.from('cbt_attempts').select('submitted_at').eq('id', s.attempt).maybeSingle(); if (data?.submitted_at) finish(); };
   const tick = setInterval(time, 500), retry = setInterval(send, 5000);
   draw(); time();
 }

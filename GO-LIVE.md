@@ -18,6 +18,10 @@ Nothing is online yet. Follow these steps in order. Each one says who does it.
 
 ## 2. Set up your accounts (you)
 
+### Test passwords (do this first)
+
+- [ ] The passwords of the test accounts, including a test admin, were saved in this project's public GitHub history. Change them or suspend those accounts in Supabase now, and make the GitHub repository private.
+
 ### Supabase (the portal's database)
 
 - [ ] **Turn off public sign-up.** Authentication, then Sign In / Providers: turn off **Allow new users to sign up**.
@@ -48,6 +52,7 @@ I suggest Cloudflare Pages: it has a free plan, takes a folder dragged from your
 
 Send me the answers from step 1. I will:
 
+- [x] Database corrections ([stage7_fixes.sql](supabase/migrations/stage7_fixes.sql)) and the new `change-password` function: put on Supabase on 25 December 2026
 - [ ] Put in the fees and any changes from the lawyer
 - [ ] Turn on password reset by email, if step 2 is done, and test it with a real message
 - [ ] Rebuild the `ready-to-upload` folder and check it. It must say **Ready to upload**
@@ -55,6 +60,7 @@ Send me the answers from step 1. I will:
 ## 4. Create the real admins (you, with me)
 
 - [ ] Sign in as the test admin, open **People**, then **Register someone**, and create both admins
+- [ ] Do this on the developer's computer, because the portal is not online until step 6
 - [ ] Each admin signs in, chooses their own password, then opens **My account** and sets up the **second sign-in code** on their phone
 
 ## 5. Clear the test data (me, after your clear yes)
@@ -62,7 +68,8 @@ Send me the answers from step 1. I will:
 This removes all test people, sample courses, test payments and practice questions. It restarts student and receipt numbers at 1, and makes the second code compulsory for admins. **It cannot be undone.**
 
 - [ ] You: in Supabase, open Storage and delete everything inside the `materials`, `submissions` and `photos` folders. Keep the folders themselves
-- [ ] Me: run [supabase/go-live/clear-test-data.sql](supabase/go-live/clear-test-data.sql). It refuses to run if a real student or teacher is already there, or if the two admins are not ready
+- [ ] You: look through **People**, then **Admins**, and tell me the email address of each real admin. Tell me about any account you do not recognise
+- [ ] Me: run [supabase/go-live/clear-test-data.sql](supabase/go-live/clear-test-data.sql) with those addresses. It refuses to run if a real student or teacher is already there, or if the two admins are not ready
 - [ ] Me: check that the portal is empty, and that both admins can still get in
 
 ## 6. Put it online (you, or me with your yes)

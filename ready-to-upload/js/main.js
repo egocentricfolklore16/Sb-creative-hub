@@ -115,7 +115,8 @@ if ($('#tiles')) {
     const drop = () => { if (held === t) { held = null; if (calm.matches) layout(true); } };
     t.el.addEventListener('pointerup', drop); t.el.addEventListener('pointercancel', drop);
     t.el.addEventListener('click', e => {
-      if (t.moved > 6) e.preventDefault(); // it was a drag, not a click
+      if (t.moved > 6 && e.detail) e.preventDefault(); // it was a drag, not a click (a key press has detail 0)
+      t.moved = 0;
     });
   }
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(hero);
@@ -146,6 +147,8 @@ if ($('#enquire')) {
 }
 $('#enquire')?.addEventListener('submit', e => {
   e.preventDefault();
+  const who = $('#f-name'); who.oninput = () => who.setCustomValidity('');
+  if (!who.value.trim()) { who.setCustomValidity('Type your name.'); who.reportValidity(); return; }
   const f = new FormData(e.target), msg = f.get('msg').trim();
   const text = `Hello SB Creative Hub, my name is ${f.get('name').trim()}. I'd like to ask about: ${f.get('prog')}.${msg ? '\n\n' + msg : ''}`;
   window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
@@ -218,7 +221,8 @@ if ($('#exam')) {
   if ($('#shots')) {
     const box = $('#shots'), dlg = $('#light');
     let list = items, at = 0;
-    const show = i => { at = (i + list.length) % list.length; $('#big').replaceChildren(picture(list[at], true)); $('#cap').textContent = `${list[at].caption || ''} (${at + 1} of ${list.length})`; };
+    const show = i => { at = (i + list.length) % list.length; const held = $('#big').contains(document.activeElement); $('#big').replaceChildren(picture(list[at], true)); if (held) $('#nxt').focus(); // a focused video was just removed: keep the arrow keys working
+      $('#cap').textContent = `${list[at].caption || ''} (${at + 1} of ${list.length})`; };
     const render = cat => {
       list = cat === 'all' ? items : items.filter(p => p.cat === cat);
       box.replaceChildren(...list.map((p, i) => { const b = card(p, 'button', i); b.onclick = () => { show(i); dlg.showModal(); }; return b; }));

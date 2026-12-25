@@ -16,9 +16,23 @@ const teachersOf = c => c.class_teachers.map(t => t.profiles?.full_name).filter(
 const learners = c => c.enrolments.filter(e => e.status === 'active').length;
 const classTag = c => html`<span class="tag ${c.status === 'open' ? 'good' : c.status === 'cancelled' ? 'bad' : ''}">${CLASS_STATUS.find(s => s[0] === c.status)[1]}</span>`;
 
+const changed = i => i.type === 'radio' ? i.checked !== i.defaultChecked : i.value !== i.defaultValue;
+const mayLeave = () => ![...document.querySelectorAll('form[data-sheet] input, #register input')].some(changed) || confirm('You have typed something that is not saved. Leave it?');
+// Adds a row once: the form keeps one id, so pressing again after a lost connection cannot add it twice. False means it was already there.
+async function addOnce(form, table, row) {
+  const id = form.dataset.key ||= crypto.randomUUID(), r = await db.from(table).insert({ id, ...row });
+  if (!r.error) return true;
+  if (r.error.code === '23505' && ask(await db.from(table).select('id').eq('id', id).maybeSingle())) return false;
+  return ask(r);
+}
 // Redraw the current page after a change, keeping the scroll position.
 async function redraw(me, note) {
-  const y = scrollY; await pages[page](me); scrollTo(0, y);
+  const y = scrollY, typed = [...document.querySelectorAll('form[data-sheet] input')].filter(changed).map(i => [i.form.dataset.sheet, i.name, i.value]);
+  try { await pages[page](me); }
+  catch (x) { if (!note) throw x; console.error(x); throw new Error(`${note}. The page could not refresh, so reload it before you do anything else.`); }
+  // Scores typed into another sheet but not saved yet are put back.
+  for (const [sheet, name, value] of typed) { const i = document.querySelector(`form[data-sheet="${sheet}"]`)?.elements[name]; if (i) i.value = value; }
+  scrollTo(0, y);
   if (note) { const t = document.createElement('p'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = note; document.body.append(t); setTimeout(() => t.remove(), 3500); }
 }
 // <form data-t="table" data-id="..."> saves its fields to that table. <button data-del="table"> removes a row.
@@ -28,7 +42,9 @@ function bindSaves(me, shape = {}) {
     let v = Object.fromEntries(Object.entries(f).map(([k, x]) => [k, x.trim() === '' ? null : x.trim()]));
     form.querySelectorAll('input[type=checkbox]').forEach(c => { v[c.name] = c.checked; });
     if (shape[t]) v = shape[t](v, id);
-    ask(id ? await db.from(t).update(v).eq('id', id).select('id').single() : await db.from(t).insert(v));
+    if (id) ask(await db.from(t).update(v).eq('id', id).select('id').single());
+    else if (t === 'class_teachers') ask(await db.from(t).insert(v)); // has no id of its own
+    else await addOnce(form, t, v);
     await redraw(me, 'Saved');
   }));
   document.querySelectorAll('[data-del]').forEach(b => { b.onclick = async () => {
@@ -51,7 +67,7 @@ const sessionList = (list, edit) => {
     : html`<p class="empty">Nothing on the timetable yet.</p>`;
 };
 const sessionShape = v => { const { day, from, to, ...rest } = v; if (to <= from) throw new Error('The end time must be after the start time.'); return { ...rest, starts_at: lagos(day, from), ends_at: lagos(day, to) }; };
-const upcoming = async (limit, cls) => { let q = db.from('class_sessions').select(cls ? '*' : '*,classes(name,courses(title))').gte('ends_at', new Date().toISOString()).order('starts_at').limit(limit); if (cls) q = q.eq('class_id', cls); return ask(await q); };
+const upcoming = async (limit, cls) => { let q = db.from('class_sessions').select(cls ? '*' : '*,classes!inner(name,status,courses(title))').gte('ends_at', new Date().toISOString()).order('starts_at').limit(limit); q = cls ? q.eq('class_id', cls) : q.eq('classes.status', 'open'); return ask(await q); };
 
 const AUD = { everyone: 'Everyone', students: 'All students', teachers: 'All teachers' };
 const newsList = (list, me, canEdit) => list.length ? html`<div class="news">${list.map(a => html`<article><h3>${a.title}</h3><p class="meta">${date(isoDay(a.publish_at))} · ${a.audience === 'class' ? `${a.classes?.courses?.title}, ${a.classes?.name}` : AUD[a.audience]}${new Date(a.publish_at) > Date.now() + 6e4 ? ' · Not shown yet' : a.expires_at && new Date(a.expires_at) < Date.now() ? ' · Expired' : ''}</p><p class="body">${a.body}</p>
@@ -115,7 +131,7 @@ Object.assign(pages, {
     const c = await getClass();
     if (!c) return shell(me, 'Not found', '', html`<section class="wrap"><p>That class does not exist. <a href="classes.html">Back to classes</a></p></section>`);
     const [courses, staff, students, sessions] = await Promise.all([db.from('courses').select('id,title,standard_fee').order('title').then(ask), db.from('user_roles').select('profiles!inner(id,full_name,status)').eq('role', 'teacher').eq('profiles.status', 'active').then(ask),
-      db.from('students').select('profile_id,student_no,status,profiles(full_name,status)').then(ask), db.from('class_sessions').select('*').eq('class_id', c.id).order('starts_at').then(ask)]);
+      every(() => db.from('students').select('profile_id,student_no,status,profiles(full_name,status)').order('profile_id')), db.from('class_sessions').select('*').eq('class_id', c.id).order('starts_at').then(ask)]);
     const sorted = students.sort((a, b) => a.profiles.full_name.localeCompare(b.profiles.full_name)), info = Object.fromEntries(students.map(s => [s.profile_id, s]));
     const inClass = c.enrolments.filter(e => e.status !== 'withdrawn'), out = sorted.filter(s => s.status === 'active' && s.profiles.status === 'active' && !inClass.some(e => e.student_id === s.profile_id));
     const free = staff.map(s => s.profiles).filter(p => !c.class_teachers.some(t => t.teacher_id === p.id));

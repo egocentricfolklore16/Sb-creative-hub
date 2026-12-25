@@ -6,7 +6,7 @@ const layout = read('layout.html'), drawings = read('drawings.svg.html');
 const NAV = [['about', 'About'], ['programmes', 'Programmes'], ['admissions', 'Admissions'], ['facilities', 'Facilities'], ['gallery', 'Gallery'], ['cbt', 'CBT practice'], ['contact', 'Contact']];
 
 const site = JSON.parse(read('site.json')), domain = site.domain && 'https://' + site.domain.replace(/^https?:\/\/|\/$/g, '');
-const head = (name, m) => name === '404' ? '<base href="/">\n<meta name="robots" content="noindex">\n' : [['og:site_name', 'SB Creative Hub'], ['og:type', 'website'], ['og:title', m.title], ['og:description', m.description],
+const head = (name, m) => name === '404' ? '<meta name="robots" content="noindex">\n' : [['og:site_name', 'SB Creative Hub'], ['og:type', 'website'], ['og:title', m.title], ['og:description', m.description],
   ...(domain ? [['og:url', `${domain}/${name === 'index' ? '' : name}`], ['og:image', domain + '/assets/share.jpg'], ['og:image:width', '1200'], ['og:image:height', '630'], ['twitter:card', 'summary_large_image']] : [])]
   .map(([k, v]) => `<meta ${k.startsWith('og') ? 'property' : 'name'}="${k}" content="${v}">\n`).join('') + (domain ? `<link rel="canonical" href="${domain}/${name === 'index' ? '' : name}">\n` : '');
 
@@ -24,11 +24,13 @@ for (const file of fs.readdirSync(__dirname + '/src/pages')) {
   const meta = JSON.parse(body.match(/^<!--(\{.*?\})-->/s)[1]);
   body = body.replace(/^<!--.*?-->\s*/s, '').replace(/\{\{part:([\w-]+)\}\}/g, (_, p) => read(`parts/${p}.html`)).replace('{{fees}}', () => fees);
   const nav = list => list.map(([k, t]) => `<a href="${k}.html"${k === name ? ' aria-current="page"' : ''}>${t}</a>`).join('');
-  const page = layout
+  let page = layout
     .replaceAll('{{title}}', meta.title).replaceAll('{{description}}', meta.description)
     .replaceAll('{{nav}}', nav(NAV.slice(0, -1))).replaceAll('{{menu}}', nav([['index', 'Home'], ...NAV, ['portal/index', 'Student and staff portal']]))
     .replace('{{head}}', () => head(name, meta))
     .replace('{{drawings}}', () => drawings).replace('{{body}}', () => body);
+  // The 404 page is shown at any address, so its links must start from the top of the site.
+  if (name === '404') page = page.replace(/ (href|src)="(?![a-z]+:|#|\/)/g, ' $1="/');
   fs.writeFileSync(`${__dirname}/${file}`, page);
   console.log('built', file);
 }

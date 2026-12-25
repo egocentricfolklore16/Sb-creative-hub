@@ -22,7 +22,7 @@ fs.writeFileSync(OUT + '/_headers', `/*
 /portal/*
   X-Robots-Tag: noindex
 `);
-fs.writeFileSync(OUT + '/robots.txt', `User-agent: *\nDisallow: /portal/\n${domain ? `Sitemap: https://${domain}/sitemap.xml\n` : ''}`);
+fs.writeFileSync(OUT + '/robots.txt', `User-agent: *\nAllow: /\n${domain ? `Sitemap: https://${domain}/sitemap.xml\n` : ''}`);
 if (domain) fs.writeFileSync(OUT + '/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   pages.filter(f => f !== '404.html').map(f => `<url><loc>https://${domain}/${f === 'index.html' ? '' : f.replace('.html', '')}</loc></url>`).join('\n') + '\n</urlset>\n');
 
@@ -45,10 +45,12 @@ for (const f of files) {
     if (hashOnly && file.endsWith('.html') && !fs.readFileSync(at, 'utf8').includes(`id="${hashOnly}"`)) wrong.push(`${f} links to a missing part: ${u}`);
   }
 }
+// The photo list is typed by hand, so check that every file in it exists.
+for (const [, u] of fs.readFileSync(path.join(OUT, 'js/photos.js'), 'utf8').matchAll(/['"](assets\/[^'"]+\.\w+)['"]/g)) if (!fs.existsSync(path.join(OUT, u))) wrong.push(`js/photos.js lists missing ${u}`);
 const fees = JSON.parse(fs.readFileSync(__dirname + '/src/fees.json', 'utf8'));
 const must = [!domain && 'Web address (domain in src/site.json)', !site.privacyApproved && 'Privacy notice checked by a lawyer (privacyApproved in src/site.json)'].filter(Boolean);
 const nice = [fees.some(r => !r.fee || !r.duration || !r.starts) && 'Some fees, lengths or start dates still say "Ask us" (src/fees.json)', !site.emailReset && 'Password reset by email is off. The office gives new passwords (emailReset in src/site.json)'].filter(Boolean);
 console.log(`\n${files.length} files, ${(files.reduce((n, f) => n + fs.statSync(path.join(OUT, f)).size, 0) / 1048576).toFixed(1)} MB, ${links} links checked`);
 console.log(wrong.length ? 'PROBLEMS:\n- ' + wrong.join('\n- ') : 'No problems in the files.');
-console.log(must.length ? 'NOT READY. Still needed before going online:\n- ' + must.join('\n- ') : 'Ready to upload.'); if (nice.length) console.log('Can wait:\n- ' + nice.join('\n- '));
+console.log(must.length ? 'NOT READY. Still needed before going online:\n- ' + must.join('\n- ') : wrong.length ? 'NOT READY. Fix the problems above first.' : 'Ready to upload.'); if (nice.length) console.log('Can wait:\n- ' + nice.join('\n- '));
 if (wrong.length) process.exitCode = 1;

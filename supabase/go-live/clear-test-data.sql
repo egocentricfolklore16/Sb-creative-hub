@@ -2,18 +2,23 @@
 -- and makes the second sign-in code compulsory for the office.
 --
 -- THIS CANNOT BE UNDONE. Run it once, just before the first real student is added.
--- It is locked: change 'locked' below to 'clear test data' to run it.
+-- It is locked: change 'locked' below to 'clear test data' to run it, and type the email addresses of the real admins.
 -- It stops by itself, changing nothing, if anything looks wrong.
 do $$
 declare
   unlock text := 'locked';
   test_emails text[] := array['admin.test@example.com', 'teacher.test@example.com', 'teacher2.test@example.com', 'student.test@example.com',
     'sbc-2026-0002@students.portal.invalid', 'sbc-2026-0005@students.portal.invalid', 'admin2.test@example.com'];
-  test_ids uuid[];
+  real_admins text[] := array[]::text[];   -- for example array['first@example.org', 'second@example.org']
+  test_ids uuid[]; stranger text;
 begin
   if unlock <> 'clear test data' then raise exception 'This script is locked. Nothing was changed.'; end if;
   select array_agg(id) into test_ids from auth.users where email = any(test_emails);
   if test_ids is null then raise exception 'There are no test accounts, so this was already done. Nothing was changed.'; end if;
+  -- The test passwords were once public, so an account nobody recognises may be an intruder. This would also erase the record of it.
+  if cardinality(real_admins) < 2 then raise exception 'Type the email addresses of the real admins first. Nothing was changed.'; end if;
+  select string_agg(coalesce(email, id::text), ', ') into stranger from auth.users where id <> all(test_ids) and (email is null or lower(email) not in (select lower(btrim(x)) from unnest(real_admins) x));
+  if stranger is not null then raise exception 'These accounts are neither test accounts nor on your list of admins: %. Nothing was changed.', stranger; end if;
   if exists (select 1 from auth.users u where u.id <> all(test_ids) and not exists (select 1 from public.user_roles r where r.profile_id = u.id and r.role = 'admin'))
     or exists (select 1 from public.user_roles r where r.profile_id <> all(test_ids) and r.role <> 'admin') then
     raise exception 'A real student or teacher is already in the portal. Nothing was changed.'; end if;

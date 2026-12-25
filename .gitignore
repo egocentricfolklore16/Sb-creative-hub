@@ -1,0 +1,5 @@
+# Sign-in details for the test accounts. Never put these online.
+supabase/test-accounts.json
+.env
+.env.*
+node_modules/

@@ -86,7 +86,6 @@ Object.assign(pages, {
     const id = idIn(), s = id && ask(await db.from('students').select('student_no,profiles(full_name)').eq('profile_id', id).maybeSingle());
     if (!s) return shell(me, 'Not found', '', html`<section class="wrap"><p>That student does not exist. <a href="fees.html">Back to fees</a></p></section>`);
     const [b, charges, payments] = await getMoney(id), name = s.profiles.full_name;
-    let key = crypto.randomUUID(); // one id per payment typed in, so a double press or a retry cannot save it twice
     shell(me, name, `${s.student_no} · Fees`, html`<section class="wrap"><div class="nums three-up"><div>${owes(b)}</div><div><b>${naira(b.charged)}</b>Total fees</div><div><b>${naira(b.paid)}</b>Paid so far</div></div>${b.overdue > 0 ? html`<p class="gap-s">${overdueTag(b)}</p>` : ''}
       <div class="two gap"><div><h2>Record a payment</h2><form id="pay">${moneyBox('amount', 'Amount received', 0, 'Part payments are fine.')}<label>How did they pay? <select name="method">${opts(Object.entries(METHOD))}</select></label><label hidden>Reference <small>From the bank alert or POS slip.</small><input name="reference" maxlength="120" autocomplete="off"></label><label>Date paid <input type="date" name="paid_on" value="${today()}" max="${today()}" required></label>${msg}<div><button class="btn">Save and open receipt</button></div></form>
         <h2 class="gap">Payments</h2>${paymentList(payments, true)}</div>
@@ -96,11 +95,10 @@ Object.assign(pages, {
     onSubmit(pay, async f => {
       const amount = kobo(f.amount), over = amount - Math.max(0, b.balance);
       if (over > 0 && !confirm(`${name} owes ${naira(Math.max(0, b.balance))}. You entered ${naira(amount)}, which is ${naira(over)} more. Save it anyway?`)) return;
-      const r = await db.from('payments').insert({ id: key, student_id: id, amount, method: f.method, reference: f.method === 'cash' ? null : f.reference.trim(), paid_on: f.paid_on });
-      if (r.error?.code !== '23505') ask(r); // 23505: an earlier try did reach the server
-      location.href = `../receipt.html?id=${key}`;
+      await addOnce(pay, 'payments', { student_id: id, amount, method: f.method, reference: f.method === 'cash' ? null : f.reference.trim(), paid_on: f.paid_on });
+      location.href = `../receipt.html?id=${pay.dataset.key}`;
     });
-    onSubmit($('#charge'), async f => { ask(await db.from('charges').insert({ student_id: id, description: f.description.trim(), amount: kobo(f.amount), due_on: f.due_on || null })); await redraw(me, 'Fee added'); });
+    onSubmit($('#charge'), async (f, form) => { await addOnce(form, 'charges', { student_id: id, description: f.description.trim(), amount: kobo(f.amount), due_on: f.due_on || null }); await redraw(me, 'Fee added'); });
     document.querySelectorAll('[data-cancel]').forEach(form => onSubmit(form, async f => {
       ask(await db.from(form.dataset.cancel).update({ cancel_reason: f.reason.trim() }).eq('id', form.dataset.id).select('id').single()); await redraw(me, 'Cancelled');
     }));

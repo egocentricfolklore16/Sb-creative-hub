@@ -23,8 +23,8 @@ const esc = v => v instanceof Safe ? v.s : Array.isArray(v) ? v.map(esc).join(''
 const html = (parts, ...vals) => new Safe(parts.reduce((out, p, i) => out + esc(vals[i - 1]) + p));
 const put = (el, safe) => { el.innerHTML = safe.s; };
 
-const date = d => d ? new Date(d.length === 10 ? d + 'T12:00' : d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-const when = d => new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const date = d => d ? new Date(d.length === 10 ? d + 'T12:00+01:00' : d).toLocaleDateString('en-GB', { timeZone: 'Africa/Lagos', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+const when = d => new Date(d).toLocaleString('en-GB', { timeZone: 'Africa/Lagos', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const first = n => n.trim().split(/\s+/)[0];
 const ask = r => {
   if (!r.error) return r.data;
@@ -107,12 +107,14 @@ function firstPassword(me) {
 async function enter() {
   const me = await whoAmI();
   if (!me) return signIn();
+  if (me.code === 'code') return askCode(); // first, because changing the password needs the second code too
   if (me.must_change_password) return firstPassword(me);
-  if (me.code === 'code') return askCode();
   if (me.code === 'setup') return setUpCode(me, true);
   location.replace(homeFor(me.roles));
 }
-async function leave() { await db.auth.signOut({ scope: 'local' }); location.href = P; }
+// Empty the page first, and never show one the browser kept in memory: Back must not bring a record up again on a shared computer.
+async function leave() { document.body.replaceChildren(); await db.auth.signOut({ scope: 'local' }); location.href = P; }
+addEventListener('pageshow', e => { if (e.persisted) { document.body.replaceChildren(); location.reload(); } });
 
 /* ---------- pages after signing in ---------- */
 const NAV = {
@@ -153,7 +155,7 @@ const pages = {
 
   /* ---------- office ---------- */
   async admin(me) {
-    const all = ask(await db.from('user_roles').select('role,profiles!inner(status)').eq('profiles.status', 'active'));
+    const all = await every(() => db.from('user_roles').select('role,profiles!inner(status)').eq('profiles.status', 'active').order('profile_id').order('role'));
     const n = r => all.filter(x => x.role === r).length;
     shell(me, `Hello, ${first(me.full_name)}`, '', html`<section class="wrap"><h2 style="margin-bottom:20px">Active accounts</h2><div class="stats">${[['student', 'Students'], ['teacher', 'Teachers'], ['admin', 'Admins']].map(([r, t]) => html`<a href="people.html#${r}" style="--c:${new Safe(COLOR[r])}"><b>${n(r)}</b>${t}</a>`)}</div></section>
       <section class="wrap" style="padding-top:0"><h2>Latest activity</h2><div id="log"></div></section>`, html`<a class="btn" href="new.html">Register someone</a>`);
@@ -164,7 +166,7 @@ const pages = {
     await activity($('#log'), 200);
   },
   async people(me) {
-    const all = ask(await db.from('profiles').select(PEOPLE).order('full_name'));
+    const all = await every(() => db.from('profiles').select(PEOPLE).order('full_name').order('id'));
     shell(me, 'People', '', html`<section class="wrap"><div class="tools"><div class="tabs" role="group" aria-label="Show">${[['student', 'Students'], ['teacher', 'Teachers'], ['admin', 'Admins']].map(([r, t]) => html`<button type="button" data-r="${r}">${t}</button>`)}</div>
       <label>Search <input type="search" placeholder="Name, student ID or phone"></label></div><div id="list"></div></section>`, html`<a class="btn" href="new.html">Register someone</a>`);
     let role = location.hash.slice(1); if (!ROLE[role]) role = 'student';
@@ -246,6 +248,8 @@ function bindPerson(form) {
     form.g_consent.required = minor;
   };
   form.addEventListener('input', sync); sync();
+  // A different guardian has to agree for themselves, so the old tick does not carry over.
+  form.g_name.addEventListener('change', () => { if (form.g_name.defaultValue && form.g_name.value.trim() !== form.g_name.defaultValue.trim()) { form.g_consent.checked = false; sync(); } });
 }
 const person = f => ({ role: f.role, full_name: f.full_name, email: f.email, phone: f.phone, address: f.address, student_status: f.student_status,
   date_of_birth: f.role === 'student' ? f.date_of_birth : '', guardian: f.role === 'student' ? { name: f.g_name, relationship: f.g_relationship, phone: f.g_phone, consent: !!f.g_consent } : null });
@@ -294,7 +298,7 @@ function describe(x, names) {
 async function activity(el, limit, subject) {
   let q = db.from('activity_log').select('*').order('id', { ascending: false }).limit(limit);
   if (subject) q = q.eq('subject_id', subject);
-  const [log, names, classes, courses, progs] = await Promise.all([q.then(ask), db.from('profiles').select('id,full_name').then(ask), db.from('classes').select('id,name,courses(title)').then(ask), db.from('courses').select('id,title').then(ask), db.from('programmes').select('id,name').then(ask)]);
+  const [log, names, classes, courses, progs] = await Promise.all([q.then(ask), every(() => db.from('profiles').select('id,full_name').order('id')), db.from('classes').select('id,name,courses(title)').then(ask), db.from('courses').select('id,title').then(ask), db.from('programmes').select('id,name').then(ask)]);
   const things = Object.fromEntries([...classes.map(c => [c.id, `${c.courses.title}, ${c.name}`]), ...courses.map(c => [c.id, c.title]), ...progs.map(p => [p.id, p.name])]);
   const n = Object.fromEntries(names.map(p => [p.id, p.full_name]));
   put(el, log.length ? html`<table style="margin-top:20px"><thead><tr><th>When</th><th>What</th>${subject ? '' : html`<th>About</th>`}<th>By</th></tr></thead><tbody>${log.map(x => html`<tr><td>${when(x.at)}</td><td>${describe(x, things)}</td>${subject ? '' : html`<td data-l="Account">${n[x.subject_id] || '-'}</td>`}<td data-l="By">${n[x.actor_id] || 'Setup'}</td></tr>`)}</tbody></table>` : html`<p class="empty">Nothing yet.</p>`);
