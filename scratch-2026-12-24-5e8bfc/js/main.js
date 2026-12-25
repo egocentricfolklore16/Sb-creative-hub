@@ -1,0 +1,237 @@
+// ---- Settings you may want to change ----
+const WHATSAPP = '2348104170852'; // number that receives website enquiries, no + or spaces
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+const PH = window.PHOTOS || { hero: [], gallery: [] };
+
+// ---- Hero background: moving shots that cut from one to the next ----
+if ($('#film')) {
+  const film = $('#film'), btn = $('#pause'), HOLD = 5500;
+  if (PH.hero.length) film.replaceChildren(...PH.hero.map((p, i) => {
+    const d = document.createElement('div'), im = new Image();
+    d.className = 'shot' + (i ? '' : ' on'); im.src = p.src; im.alt = ''; im.style.objectPosition = p.pos || ''; d.append(im); return d;
+  }));
+  const shots = [...film.children];
+  let n = 0, timer = 0, paused = calm.matches;
+  function cut() {
+    shots.forEach(s => s.classList.remove('was'));
+    shots[n].classList.replace('on', 'was');
+    n = (n + 1) % shots.length;
+    shots[n].classList.add('on');
+  }
+  function play() {
+    clearInterval(timer);
+    film.classList.toggle('still', paused); btn.classList.toggle('off', paused);
+    btn.setAttribute('aria-label', paused ? 'Play background' : 'Pause background');
+    if (!paused && shots.length > 1) timer = setInterval(() => { if (!document.hidden) cut(); }, HOLD);
+  }
+  btn.addEventListener('click', () => { paused = !paused; play(); });
+  calm.addEventListener('change', () => { paused = calm.matches; play(); });
+  play();
+}
+
+// ---- Hero: five programme tiles wired to the hub ----
+if ($('#tiles')) {
+  const hero = $('#hero'), mark = $('#hubmark'), svg = $('#wires');
+  const colours = ['var(--sky)', 'var(--rose)', 'var(--violet)', 'var(--coral)', '#fff'];
+  const NS = 'http://www.w3.org/2000/svg';
+  const tiles = $$('.tile').map((el, i) => {
+    const wire = document.createElementNS(NS, 'path');
+    wire.setAttribute('fill', 'none');
+    wire.setAttribute('stroke-width', innerWidth < 900 ? 7 : 11);
+    wire.style.stroke = colours[i];
+    svg.append(wire);
+    return { el, wire, x: 0, y: 0, vx: 0, vy: 0, hx: 0, hy: 0, moved: 0 };
+  });
+  let hub = { x: 0, y: 0 }, size = 120, mouse = null, held = null, visible = true, raf = 0, W = 0, last = 0;
+
+  function layout(snap) {
+    const h = hero.getBoundingClientRect();
+    W = h.width; size = tiles[0].el.offsetWidth;
+    const small = W <= 900;
+    if (small) {
+      const top = $('.pitch').offsetTop + $('.pitch').offsetHeight + 24, gap = (W - 40 - size * 3) / 2;
+      hub = { x: W / 2, y: top + size * 1.08 };
+      tiles.forEach((t, i) => { t.hx = 20 + (size + gap) * i / 2; t.hy = top + (i % 2 ? size * 1.16 : 0); });
+    } else {
+      const right = W - size - Math.max(W * .05, 20), left = Math.max(W * .62, right - size * 2.7), low = h.height - size - 34;
+      hub = { x: left - size * .45, y: h.height - size * 1.12 - 34 };
+      tiles.forEach((t, i) => { t.hx = left + (right - left) * i / 4; t.hy = i % 2 ? low : low - size * 1.14; });
+    }
+    const m = mark.getBoundingClientRect();
+    mark.style.transform = `translate(${hub.x - m.width * .42}px,${hub.y - m.height * .4}px)`;
+    if (snap) tiles.forEach(t => { t.x = t.hx; t.y = t.hy; t.vx = t.vy = 0; });
+    draw();
+  }
+  function draw() {
+    for (const t of tiles) {
+      const cx = t.x + size / 2, cy = t.y + size / 2, tilt = Math.max(-14, Math.min(14, t.vx * .9));
+      t.el.style.transform = `translate(${t.x}px,${t.y}px) rotate(${tilt}deg)`;
+      const mx = (hub.x + cx) / 2, my = (hub.y + cy) / 2 + 18;
+      t.wire.setAttribute('d', `M${hub.x} ${hub.y}Q${mx} ${my} ${cx} ${cy}`);
+    }
+  }
+  const STEP = 1000 / 60; // same speed on every display
+  function tick(now) {
+    raf = 0;
+    if (!last) last = now - STEP;
+    for (let k = 0; now - last >= STEP && k < 90; k++) { step(now); last += STEP; }
+    if (now - last >= STEP) last = now;
+    draw(); run();
+  }
+  function step(now) {
+    tiles.forEach((t, i) => {
+      if (t === held) return;
+      let tx = t.hx, ty = t.hy + Math.sin(now / 1100 + i * 1.7) * 5;
+      if (mouse && !held) {
+        const dx = t.x + size / 2 - mouse.x, dy = t.y + size / 2 - mouse.y, d = Math.hypot(dx, dy) || 1;
+        // lean gently towards a nearby pointer, so tiles stay easy to click
+        if (d < 260) { const k = (1 - d / 260) * 16; tx -= dx / d * k; ty -= dy / d * k; }
+      }
+      t.vx = (t.vx + (tx - t.x) * .06) * .84; t.vy = (t.vy + (ty - t.y) * .06) * .84;
+      t.x += t.vx; t.y += t.vy;
+    });
+  }
+  const run = () => { if (!raf && visible && !calm.matches) raf = requestAnimationFrame(tick); };
+
+  const at = e => { const r = hero.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  hero.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') mouse = at(e); });
+  hero.addEventListener('pointerleave', () => mouse = null);
+  for (const t of tiles) {
+    let off;
+    t.el.addEventListener('dragstart', e => e.preventDefault());
+    t.el.addEventListener('pointerdown', e => {
+      t.moved = 0;
+      if (e.pointerType !== 'mouse' || e.button) return;
+      const p = at(e); off = { x: p.x - t.x, y: p.y - t.y }; held = t; t.el.setPointerCapture(e.pointerId);
+    });
+    t.el.addEventListener('pointermove', e => {
+      if (held !== t) return;
+      const p = at(e), nx = p.x - off.x, ny = p.y - off.y;
+      t.moved += Math.hypot(nx - t.x, ny - t.y); t.vx = nx - t.x; t.vy = ny - t.y; t.x = nx; t.y = ny; draw();
+    });
+    const drop = () => { if (held === t) { held = null; if (calm.matches) layout(true); } };
+    t.el.addEventListener('pointerup', drop); t.el.addEventListener('pointercancel', drop);
+    t.el.addEventListener('click', e => {
+      if (t.moved > 6) e.preventDefault(); // it was a drag, not a click
+    });
+  }
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(hero);
+  new ResizeObserver(() => layout(true)).observe(hero);
+  Promise.resolve().then(() => {
+    layout(true);
+    if (!calm.matches) { tiles.forEach((t, i) => { t.x = hub.x - size / 2; t.y = hub.y - size / 2; t.vy = -6 - i * 2; }); draw(); }
+    run();
+  });
+  document.fonts?.ready.then(() => layout(false));
+  calm.addEventListener('change', () => { layout(true); run(); });
+}
+
+// ---- Programme panels ----
+function openPanel(i) {
+  $$('.panel').forEach((p, k) => { p.classList.toggle('on', k === i); $('button', p).setAttribute('aria-expanded', k === i); });
+}
+$$('.panel button').forEach((b, i) => b.addEventListener('click', () => {
+  openPanel(i);
+  // on wide screens the pressed button hides, so hand focus to the panel's link
+  if (innerWidth > 900) $$('.panel')[i].querySelector('.body .btn').focus({ preventScroll: true });
+}));
+
+// ---- Enquiry form opens WhatsApp ----
+if ($('#enquire')) {
+  const about = new URLSearchParams(location.search).get('about');
+  if (about && [...$('#f-prog').options].some(o => o.value === about)) $('#f-prog').value = about;
+}
+$('#enquire')?.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(e.target), msg = f.get('msg').trim();
+  const text = `Hello SB Creative Hub, my name is ${f.get('name').trim()}. I'd like to ask about: ${f.get('prog')}.${msg ? '\n\n' + msg : ''}`;
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+});
+
+// ---- Practice test ----
+if ($('#exam')) {
+  const qs = [
+    ['Which of these is an input device?', ['Monitor', 'Keyboard', 'Printer', 'Speaker'], 1],
+    ['What is 15% of 200?', ['15', '20', '30', '35'], 2],
+    ['Which word is closest in meaning to “brief”?', ['Short', 'Heavy', 'Late', 'Bright'], 0],
+    ['What does CPU stand for?', ['Central Processing Unit', 'Computer Power Unit', 'Core Program Utility', 'Central Print Unit'], 0],
+    ['Which keys copy selected text in Windows?', ['Ctrl + V', 'Ctrl + X', 'Ctrl + C', 'Ctrl + Z'], 2],
+    ['If 3 books cost ₦1,500, how much do 5 cost?', ['₦2,000', '₦2,500', '₦3,000', '₦4,500'], 1],
+    ['Choose the correct sentence.', ['She don’t like tea.', 'She doesn’t likes tea.', 'She doesn’t like tea.', 'She not like tea.'], 2],
+    ['Which of these is a web browser?', ['Excel', 'Chrome', 'Photoshop', 'Word'], 1],
+  ];
+  if (!$('.cbt.tall')) qs.length = 3; // short version on the home page
+  let n = 0, score = 0;
+  const opts = $('#opts'), next = $('#next'), fb = $('#fb');
+  function show() {
+    const [q, a, right] = qs[n];
+    $('#q').textContent = q; $('#qn').textContent = `Question ${n + 1} of ${qs.length}`;
+    fb.textContent = 'Choose an answer to try it.'; next.hidden = true;
+    opts.replaceChildren(...a.map((t, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t;
+      b.onclick = () => {
+        [...opts.children].forEach((c, k) => { c.disabled = true; if (k === right) c.className = 'right'; });
+        if (i === right) score++; else b.className = 'wrong';
+        const last = n === qs.length - 1;
+        fb.textContent = last ? `You scored ${score} out of ${qs.length}.` : i === right ? 'That’s right.' : `The answer is ${a[right]}.`;
+        next.textContent = last ? 'Start again' : 'Next question'; next.hidden = false; next.focus({ preventScroll: true });
+      };
+      return b;
+    }));
+  }
+  next.onclick = () => { if (n === qs.length - 1) { n = 0; score = 0; } else n++; show(); opts.firstChild.focus({ preventScroll: true }); };
+  show();
+}
+
+// ---- Gallery ----
+{
+  // Drawings used until a category has photos: [drawing, category, caption, viewBox width, colour]
+  const DRAWN = [
+    ['s-ribbon', 'opening', 'Cutting the ribbon', 720, '--violet'], ['s-sign', 'opening', 'Doors open', 480, '--sun'],
+    ['s-pod', 'workspace', 'Podcast studio', 480, '--rose'], ['s-work', 'workspace', 'The workspace', 720, '--sun'],
+    ['s-speech', 'opening', 'The opening speech', 720, '--sky'], ['s-conf', 'workspace', 'Conference room', 480, '--sky'],
+    ['s-train', 'workspace', 'Training room', 720, '--coral'],
+  ].map(([art, cat, caption, w, c]) => ({ art, cat, caption, w, c }));
+  const drawn = DRAWN.filter(d => !PH.gallery.some(p => p.cat === d.cat));
+  const items = [...PH.gallery, ...drawn];
+  const picture = (p, full) => {
+    if (p.src && p.video && full) { const v = document.createElement('video'); Object.assign(v, { src: p.video, poster: p.src, controls: true, autoplay: true, muted: true, loop: true, playsInline: true }); v.setAttribute('aria-label', p.caption || 'Video'); return v; }
+    if (p.src) { const im = new Image(); im.src = p.src; im.alt = p.caption || ''; im.loading = 'lazy'; return im; }
+    const t = document.createElement('template');
+    t.innerHTML = `<svg viewBox="0 0 ${p.w} 340" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Drawing: ${p.caption}" style="background:var(${p.c})"><use href="#${p.art}"/></svg>`;
+    return t.content.firstChild;
+  };
+  const card = (p, tag, i) => {
+    const b = document.createElement(tag), s = document.createElement('span');
+    b.className = 'shotcard' + (i % 4 === 0 || i % 4 === 3 ? ' wide' : ''); s.textContent = (p.video ? 'Video: ' : '') + (p.caption || ''); b.append(picture(p), s); return b;
+  };
+
+  if ($('#teaser')) {
+    const chosen = PH.gallery.filter(p => p.home).slice(0, 3);
+    const pick = chosen.length ? chosen : PH.gallery.length ? items.slice(0, 3) : ['s-work', 's-pod', 's-ribbon'].map(a => DRAWN.find(d => d.art === a));
+    $('#teaser').append(...pick.map((p, i) => { const a = card(p, 'a', i); a.href = 'gallery.html' + '#' + p.cat; return a; }));
+  }
+
+  if ($('#shots')) {
+    const box = $('#shots'), dlg = $('#light');
+    let list = items, at = 0;
+    const show = i => { at = (i + list.length) % list.length; $('#big').replaceChildren(picture(list[at], true)); $('#cap').textContent = `${list[at].caption || ''} (${at + 1} of ${list.length})`; };
+    const render = cat => {
+      list = cat === 'all' ? items : items.filter(p => p.cat === cat);
+      box.replaceChildren(...list.map((p, i) => { const b = card(p, 'button', i); b.onclick = () => { show(i); dlg.showModal(); }; return b; }));
+      $('#note').hidden = !list.some(p => p.art);
+      $$('#filters button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === cat));
+    };
+    const choose = cat => document.startViewTransition && !calm.matches ? document.startViewTransition(() => render(cat)) : render(cat);
+    $$('#filters button').forEach(b => b.onclick = () => { history.replaceState(null, '', b.dataset.cat === 'all' ? location.pathname : '#' + b.dataset.cat); choose(b.dataset.cat); });
+    $('#prev').onclick = () => show(at - 1); $('#nxt').onclick = () => show(at + 1); $('#shut').onclick = () => dlg.close();
+    dlg.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); });
+    dlg.addEventListener('close', () => $('#big').replaceChildren()); // stops a playing video
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+    const start = location.hash.slice(1);
+    render(['opening', 'workspace'].includes(start) ? start : 'all');
+  }
+}

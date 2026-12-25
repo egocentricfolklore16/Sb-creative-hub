@@ -1,0 +1,89 @@
+# Going live
+
+Nothing is online yet. Follow these steps in order. Each one says who does it.
+
+**You** means you, because it needs your account, your money or your decision. **Me** means ask me in this chat and I will do it.
+
+---
+
+## 1. Decide and collect (you)
+
+- [ ] **Web address.** You chose `sbcreativehub.com`, and it is already in the site files. Buy it from a domain seller in the company's name. If it is already taken, tell me the new one and I will change it.
+- [ ] **Two admins.** Full names and email addresses of the two people who will run the portal. Two, so you are never locked out.
+- [ ] **Real courses.** Name, length and usual fee of each one, and whether you charge for registration.
+- [ ] **Fees for the website.** Length, fee and next start date of each programme. Anything you leave out keeps saying "Ask us".
+- [ ] **WhatsApp number.** Website enquiries go to 0810 417 0852. Confirm it is on WhatsApp.
+- [ ] **Photos.** Confirm that the people in the website photos agreed to appear. For children, a parent or guardian must agree.
+- [ ] **Privacy notice.** Give the page [src/pages/privacy.html](src/pages/privacy.html) to a lawyer. Ask them to check how long you keep records, storing data in Ireland, children's consent, and whether you must register with the Nigeria Data Protection Commission.
+
+## 2. Set up your accounts (you)
+
+### Supabase (the portal's database)
+
+- [ ] **Turn off public sign-up.** Authentication, then Sign In / Providers: turn off **Allow new users to sign up**.
+- [ ] **Move to the Pro plan** before real students join. It was from $25 a month when I checked on 25 December 2026. The Free plan pauses after a week without use and has no automatic backups.
+- [ ] **On Pro, turn on leaked password protection.** Authentication, then the password settings.
+
+### Email sending
+
+Supabase's own email only reaches your own team, two messages an hour. To let people reset their password by email you need a sending service, such as Resend, Brevo or Amazon SES. This can wait: until then the office gives new passwords.
+
+- [ ] Open an account and prove you own the web address (the service shows you how).
+- [ ] In Supabase, Authentication, Emails, SMTP settings: type in the details the service gives you. Keep these private. Do not paste them in this chat.
+- [ ] In Supabase, Authentication, Emails, **Reset password** template: replace the link with this:
+
+```html
+<a href="https://sbcreativehub.com/portal/reset.html?token_hash={{ .TokenHash }}">Choose a new password</a>
+```
+
+- [ ] In Supabase, Authentication, URL Configuration: set the Site URL to `https://sbcreativehub.com`.
+
+### Hosting
+
+I suggest Cloudflare Pages: it has a free plan, takes a folder dragged from your computer, and understands the security settings I prepared.
+
+- [ ] Open a Cloudflare account in the company's name.
+
+## 3. Fill in the last details (me)
+
+Send me the answers from step 1. I will:
+
+- [ ] Put in the fees and any changes from the lawyer
+- [ ] Turn on password reset by email, if step 2 is done, and test it with a real message
+- [ ] Rebuild the `ready-to-upload` folder and check it. It must say **Ready to upload**
+
+## 4. Create the real admins (you, with me)
+
+- [ ] Sign in as the test admin, open **People**, then **Register someone**, and create both admins
+- [ ] Each admin signs in, chooses their own password, then opens **My account** and sets up the **second sign-in code** on their phone
+
+## 5. Clear the test data (me, after your clear yes)
+
+This removes all test people, sample courses, test payments and practice questions. It restarts student and receipt numbers at 1, and makes the second code compulsory for admins. **It cannot be undone.**
+
+- [ ] You: in Supabase, open Storage and delete everything inside the `materials`, `submissions` and `photos` folders. Keep the folders themselves
+- [ ] Me: run [supabase/go-live/clear-test-data.sql](supabase/go-live/clear-test-data.sql). It refuses to run if a real student or teacher is already there, or if the two admins are not ready
+- [ ] Me: check that the portal is empty, and that both admins can still get in
+
+## 6. Put it online (you, or me with your yes)
+
+- [ ] In Cloudflare, open **Workers & Pages**, create a **Pages** project, choose to upload files, and drag in the `ready-to-upload` folder
+- [ ] Look at the temporary address it gives you, on a phone and a computer
+- [ ] Add your web address under the project's custom domains
+- [ ] Me: check the live site: every page, the security settings, signing in, and that visitors cannot see any records
+
+## 7. The first week (you)
+
+- [ ] Add your real courses and one class
+- [ ] Start with one teacher and a few students, then add the rest
+- [ ] Every Friday: **Activity**, then **Download all records**. Keep the file somewhere only the office can open
+
+---
+
+## Good to know
+
+- **Backups.** Pro keeps daily copies of the records for 7 days. Files that students and teachers upload are **not** in any backup, so teachers should keep their own copies of class materials.
+- **The records download** is a safety copy for you to keep. Putting it back into the portal would need a developer.
+- **An admin loses their phone.** The other admin opens that person's page and presses **Remove their second code**.
+- **Changing the website later.** Edit the files, run `node release.js`, and upload the folder again. Or ask me.
+- **If something goes wrong after going online,** Cloudflare keeps earlier uploads and can switch back to one.

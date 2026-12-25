@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="theme-color" content="#ffffff">
+{{head}}<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"EducationalOrganization","name":"SB Creative Hub Ltd.","description":"Professional media and IT training institute","telephone":["+2348104170852","+2348145824216"],"address":{"@type":"PostalAddress","streetAddress":"Phase 6, Block 10 Area, beside RCCG Throne of Glory, RCCG Lotto Mission House","addressCountry":"NG"},"geo":{"@type":"GeoCoordinates","latitude":6.793741,"longitude":3.435793},"hasMap":"https://maps.app.goo.gl/7LVnufTxiTp5wtKM7"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+{{drawings}}
+
+<header class="top">
+  <a class="logo" href="index.html"><img src="assets/logo-dark.png" width="1128" height="423" alt="SB Creative Hub Ltd., home"></a>
+  <nav class="links" aria-label="Main">{{nav}}</nav>
+  <a class="btn small" href="contact.html">Enquire</a>
+  <button class="burger" popovertarget="menu" aria-label="Open menu"><i></i><i></i><i></i></button>
+</header>
+<nav class="menu" id="menu" popover aria-label="Menu"><button popovertarget="menu" popovertargetaction="hide">Close</button>{{menu}}</nav>
+
+<main id="main">
+{{body}}
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="assets/logo-light.png" width="1128" height="423" alt="SB Creative Hub Ltd." loading="lazy">
+    <div class="cols">
+      <div>
+        <p><a href="https://maps.app.goo.gl/7LVnufTxiTp5wtKM7" target="_blank" rel="noopener">Phase 6, Block 10 Area, beside RCCG Throne of Glory, RCCG Lotto Mission House</a></p>
+        <p><a href="tel:+2348104170852">0810 417 0852</a> &nbsp; <a href="tel:+2348145824216">0814 582 4216</a></p>
+        <p>Find us as <strong>SB Creative Hub</strong> on X, Instagram, Facebook, Threads, WhatsApp and YouTube.</p>
+      </div>
+      <nav aria-label="Footer">{{menu}}</nav>
+      <p>SB Creative Hub Ltd.<br>RC 9258838<br><a href="privacy.html">Privacy notice</a></p>
+    </div>
+  </div>
+</footer>
+<script src="js/photos.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
