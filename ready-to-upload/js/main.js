@@ -32,10 +32,10 @@ if ($('#film')) {
   play();
 }
 
-// ---- Hero: five programme tiles wired to the hub ----
+// ---- Hero: programme tiles wired to the hub ----
 if ($('#tiles')) {
   const hero = $('#hero'), mark = $('#hubmark'), svg = $('#wires');
-  const colours = ['var(--sky)', 'var(--rose)', 'var(--violet)', 'var(--coral)', '#fff'];
+  const colours = ['var(--sky)', 'var(--rose)', 'var(--violet)', 'var(--coral)', 'var(--leaf)', '#fff'];
   const NS = 'http://www.w3.org/2000/svg';
   const tiles = $$('.tile').map((el, i) => {
     const wire = document.createElementNS(NS, 'path');
@@ -53,12 +53,12 @@ if ($('#tiles')) {
     const small = W <= 900;
     if (small) {
       const top = $('.pitch').offsetTop + $('.pitch').offsetHeight + 24, gap = (W - 40 - size * 3) / 2;
-      hub = { x: W / 2, y: top + size * 1.08 };
-      tiles.forEach((t, i) => { t.hx = 20 + (size + gap) * i / 2; t.hy = top + (i % 2 ? size * 1.16 : 0); });
+      hub = { x: W / 2, y: top + size * 1.25 };
+      tiles.forEach((t, i) => { t.hx = 20 + (size + gap) * (i >> 1); t.hy = top + (i % 2 ? size * 1.5 : 0); });
     } else {
-      const right = W - size - Math.max(W * .05, 20), left = Math.max(W * .62, right - size * 2.7), low = h.height - size - 34;
+      const right = W - size - Math.max(W * .05, 20), left = Math.max(W * .6, right - size * 3.2), low = h.height - size - 34;
       hub = { x: left - size * .45, y: h.height - size * 1.12 - 34 };
-      tiles.forEach((t, i) => { t.hx = left + (right - left) * i / 4; t.hy = i % 2 ? low : low - size * 1.14; });
+      tiles.forEach((t, i) => { t.hx = left + (right - left) * i / (tiles.length - 1); t.hy = i % 2 ? low : low - size * 1.14; });
     }
     const m = mark.getBoundingClientRect();
     mark.style.transform = `translate(${hub.x - m.width * .42}px,${hub.y - m.height * .4}px)`;
