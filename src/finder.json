@@ -11,5 +11,6 @@
   { "title": "Facilities", "kind": "About", "url": "facilities.html", "who": ["new", "parent", "student"], "words": "workspace podcast studio conference training room internet building tour" },
   { "title": "Gallery", "kind": "About", "url": "gallery.html", "who": ["new", "parent"], "words": "photos pictures video opening ceremony" },
   { "title": "About SB Creative Hub", "kind": "About", "url": "about.html", "who": ["new", "parent"], "words": "who we are company rc registered institute" },
+  { "title": "Meet the management", "kind": "About", "url": "about.html#management", "who": ["new", "parent"], "words": "team staff director founder ceo leadership people who runs" },
   { "title": "Privacy notice", "kind": "About", "url": "privacy.html", "who": ["student", "parent", "staff"], "words": "data information records rights" }
 ]

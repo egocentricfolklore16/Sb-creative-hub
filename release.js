@@ -48,7 +48,8 @@ for (const f of files) {
 // The photo list is typed by hand, so check that every file in it exists.
 for (const [, u] of fs.readFileSync(path.join(OUT, 'js/photos.js'), 'utf8').matchAll(/['"](assets\/[^'"]+\.\w+)['"]/g)) if (!fs.existsSync(path.join(OUT, u))) wrong.push(`js/photos.js lists missing ${u}`);
 const progs = JSON.parse(fs.readFileSync(__dirname + '/src/courses.json', 'utf8'));
-const must = [!domain && 'Web address (domain in src/site.json)', !site.privacyApproved && 'Privacy notice checked by a lawyer (privacyApproved in src/site.json)'].filter(Boolean);
+const team = JSON.parse(fs.readFileSync(__dirname + '/src/team.json', 'utf8'));
+const must = [team.some(p => !p.name || !p.role || !p.photo) && 'Management names, roles and photos (src/team.json)', !domain && 'Web address (domain in src/site.json)', !site.privacyApproved && 'Privacy notice checked by a lawyer (privacyApproved in src/site.json)'].filter(Boolean);
 const nice = [progs.some(p => !p.starts || p.courses.some(c => !c.fee || !c.length)) && 'Some fees, lengths or start dates still say "Ask us" (src/courses.json)', !site.emailReset && 'Password reset by email is off. The office gives new passwords (emailReset in src/site.json)'].filter(Boolean);
 console.log(`\n${files.length} files, ${(files.reduce((n, f) => n + fs.statSync(path.join(OUT, f)).size, 0) / 1048576).toFixed(1)} MB, ${links} links checked`);
 console.log(wrong.length ? 'PROBLEMS:\n- ' + wrong.join('\n- ') : 'No problems in the files.');

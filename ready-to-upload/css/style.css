@@ -420,3 +420,14 @@ form .btn{margin-top:22px}.hint{margin-top:10px;font-size:14.5px;color:var(--mut
 @media(max-width:380px){.top>.wrap{gap:12px}.logo img{width:120px}}
 .col.wide a>span{display:flex}.col.wide i{flex:none;margin-top:3px}
 @media(min-width:861px) and (max-width:1120px){.pitch{width:46vw}}
+.iconbtn{all:unset;box-sizing:border-box;display:grid;place-items:center;flex:none;width:46px;height:46px;cursor:pointer;clip-path:var(--cut);transition:background .2s,color .2s}.iconbtn .ic{width:24px;height:24px;stroke-width:2.1}
+.iconbtn:hover{background:var(--violet);color:#fff}.iconbtn:focus-visible{outline:3px solid var(--violet);outline-offset:-3px}
+
+/* ---- meet the management ---- */
+.team{display:grid;gap:36px;margin-top:26px}
+.team article{display:grid;grid-template-columns:minmax(220px,.62fr) 1fr;gap:20px clamp(24px,3vw,40px);align-items:start}.team article+article{padding-top:36px;border-top:1px solid var(--line)}
+.face{aspect-ratio:4/5;overflow:hidden;background:var(--c);clip-path:var(--cut)}.face img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.face svg{display:block;width:100%;height:100%;fill:var(--ink);opacity:.85}
+.team article{--c:var(--sky)}.team article:nth-child(even){--c:var(--rose)}
+.team h3{font-size:clamp(27px,2.6vw,36px)}.role{margin:6px 0 16px;font-weight:600;color:var(--violet)}.role~p{margin-top:12px;max-width:40em}
+@media(max-width:700px){.team article{grid-template-columns:1fr}.face{max-width:380px}}

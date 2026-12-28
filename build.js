@@ -73,11 +73,18 @@ const options = PROGS.map(p => `<optgroup label="${esc(p.name)}"><option value="
 
 const jump = `<nav class="jump" aria-label="Programmes">${PROGS.map(p => `<a href="#${p.id}" style="--c:${p.colour}"${p.dark ? ' class="dark"' : ''}>${esc(p.short)}</a>`).join('')}</nav>`;
 
+// About page: the people in src/team.json. Photos go in assets/team/. about is a list of paragraphs. Until a name is filled in, the card shows a placeholder.
+const TEAM = JSON.parse(read('team.json'));
+const team = '<div class="team">' + TEAM.map(p => `<article>
+    <div class="face">${p.photo ? `<img src="assets/team/${p.photo}" alt="${esc(p.name)}" loading="lazy">` : '<svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="100" cy="88" r="42"/><path d="M18 220q0-78 82-78t82 78z"/></svg>'}</div>
+    <div><h3>${esc(p.name || 'Name to come')}</h3><p class="role">${esc(p.role || 'Role')}</p>${[].concat(p.about || []).map(t => `<p>${esc(t)}</p>`).join('')}</div>
+  </article>`).join('') + '</div>';
+
 // ---- Menus ----
 const PORTAL_HOME = 'portal/index.html', MAPS = 'https://maps.app.goo.gl/7LVnufTxiTp5wtKM7';
 const NAV = [
   { key: 'about', label: 'About', cols: [
-    ['The hub', [['About us', 'about.html'], ['Training, media, innovation', 'about.html#pillars'], ['Company details', 'about.html#company'], ['Privacy notice', 'privacy.html']]],
+    ['The hub', [['About us', 'about.html'], ['Meet the management', 'about.html#management'], ['Training, media, innovation', 'about.html#pillars'], ['Company details', 'about.html#company'], ['Privacy notice', 'privacy.html']]],
     ['Look around', [['Facilities', 'facilities.html'], ['Opening ceremony', 'gallery.html#opening'], ['Workspace pictures', 'gallery.html#workspace']]],
     ['Find us', [['Contact and enquiries', 'contact.html'], ['Map and directions', 'contact.html#map'], ['Call 0810 417 0852', 'tel:+2348104170852']]]],
     card: ['workspace-01.webp', 'Inside the hub', 'Tour the workspace, studio and training room.', 'facilities.html'] },
@@ -127,7 +134,7 @@ const aside = (m, name, body) => {
 ${body}
 </div></div></div>`;
 };
-const FILL = { fees, programmes, panels, figures, starterFacts, focus, finder, options, arrow: ic('arrow'), courseCount: all.length };
+const FILL = { team, fees, programmes, panels, figures, starterFacts, focus, finder, options, arrow: ic('arrow'), courseCount: all.length };
 
 for (const file of fs.readdirSync(__dirname + '/src/pages')) {
   const name = file.replace('.html', '');
