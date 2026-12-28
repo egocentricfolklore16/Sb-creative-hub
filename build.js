@@ -32,26 +32,28 @@ const more = (href, text, cls = '') => `<a class="more${cls}" href="${href}">${t
 const two = n => String(n).padStart(2, '0'), count = p => `${p.courses.length} courses`;
 const summary = p => count(p) + (priced(p) ? `, from ${naira(cheapest(p))}` : '');
 
-const programmes = PROGS.map((p, i) => `<section class="card prog" id="${p.id}">
-  <div class="proghead">
-    <div>
-      <p class="eyebrow">Programme ${two(i + 1)}</p>
-      <h2>${esc(p.name)}</h2>
-      <p>${esc(p.about)}</p>
-      <h3>A good fit if</h3>
-      <ul class="ticks">${p.fits.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
-    </div>
-    <img src="assets/photos/${p.photo}" alt="" loading="lazy" width="1080" height="720" style="object-position:${p.pos || '50% 30%'}">
+const programmes = PROGS.map(p => `<section class="prog${p.dark ? ' dark' : ''}" id="${p.id}" style="--c:${p.colour}">
+  <div class="txt">
+    <h2>${esc(p.name)}</h2>
+    <p>${esc(p.about)}</p>
+    <h3>A good fit if</h3>
+    <ul>${p.fits.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+    <a class="btn" href="${link(p.name)}">${esc(p.ask)}</a>
   </div>
   <div class="offer"><h3>${priced(p) ? 'Courses and fees' : 'Courses'}</h3>${offer(p)}</div>
-  <a class="btn" href="${link(p.name)}">${esc(p.ask)}</a>
+  <svg class="pic" viewBox="0 0 640 380" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><use href="#a-${p.drawing}"/></svg>
 </section>`).join('\n');
 
-// Home page: numbered list of programmes, with a picture card that follows the one you point at.
-const preview = PROGS.map((p, i) => `<article class="pcard${i ? '' : ' on'}"><img src="assets/photos/${p.photo}" alt="" loading="lazy" style="object-position:${p.pos || '50% 30%'}">
-      <p class="tag"><span>${summary(p)}</span><span>${two(i + 1)} / ${two(PROGS.length)}</span></p>
-      <h3>${esc(p.name)}</h3><p>${esc(p.about)}</p>${more(`programmes.html#${p.id}`, 'See the courses', ' gold')}</article>`).join('');
-const proglist = PROGS.map((p, i) => `<li><a href="programmes.html#${p.id}"${i ? '' : ' class="on"'}><span class="no">${two(i + 1)}</span><span class="nm">${esc(p.name)}<small>${esc(p.about)}</small></span><span class="ct">${count(p)}</span>${ic('arrow')}</a></li>`).join('');
+const panels = '<div class="panels" id="panels">' + PROGS.map((p, i) => `
+    <article class="panel${p.dark ? ' dark' : ''}${i ? '' : ' on'}" style="--c:${p.colour}">
+      <h3><button aria-expanded="${!i}" aria-controls="b-${p.drawing}"><svg aria-hidden="true"><use href="#i-${p.icon}"/></svg><span>${esc(p.short)}</span></button></h3>
+      <div class="body" id="b-${p.drawing}"><div class="in">
+        <p class="name" aria-hidden="true">${esc(p.short)}</p>
+        <p>${esc(p.about)} <strong>${p.courses.length} courses${priced(p) ? `, from ${naira(cheapest(p))}` : ''}.</strong></p>
+        <a class="btn" href="programmes.html#${p.id}">See the courses</a>
+        <svg class="art" viewBox="0 0 640 380" aria-hidden="true"><use href="#a-${p.drawing}"/></svg>
+      </div></div>
+    </article>`).join('') + '\n  </div>';
 
 // Home page: figures worked out from the course list, so they are always true.
 const all = PROGS.flatMap(p => p.courses), lengths = all.map(c => c.length).filter(Boolean).sort((a, b) => days(a) - days(b));
@@ -69,6 +71,8 @@ const focus = `<a class="lead" href="gallery.html#${lead.cat}">${shot(lead)}<spa
 
 const options = PROGS.map(p => `<optgroup label="${esc(p.name)}"><option value="${esc(p.name)}">${esc(p.short)}: help me choose</option>${p.courses.map(c => `<option>${esc(title(c))}</option>`).join('')}</optgroup>`).join('');
 
+const jump = `<nav class="jump" aria-label="Programmes">${PROGS.map(p => `<a href="#${p.id}" style="--c:${p.colour}"${p.dark ? ' class="dark"' : ''}>${esc(p.short)}</a>`).join('')}</nav>`;
+
 // ---- Menus ----
 const PORTAL_HOME = 'portal/index.html', MAPS = 'https://maps.app.goo.gl/7LVnufTxiTp5wtKM7';
 const NAV = [
@@ -77,7 +81,7 @@ const NAV = [
     ['Look around', [['Facilities', 'facilities.html'], ['Opening ceremony', 'gallery.html#opening'], ['Workspace pictures', 'gallery.html#workspace']]],
     ['Find us', [['Contact and enquiries', 'contact.html'], ['Map and directions', 'contact.html#map'], ['Call 0810 417 0852', 'tel:+2348104170852']]]],
     card: ['workspace-01.webp', 'Inside the hub', 'Tour the workspace, studio and training room.', 'facilities.html'] },
-  { key: 'programmes', label: 'Programmes', wide: ['Programmes', PROGS.map(p => [esc(p.name), `programmes.html#${p.id}`, p.courses.length])], cols: [
+  { key: 'programmes', label: 'Programmes', wide: ['Programmes', PROGS.map(p => [esc(p.name), `programmes.html#${p.id}`, p.courses.length, p.colour])], cols: [
     ['Choosing', [['All programmes', 'programmes.html'], ['Fees and start dates', 'admissions.html#fees'], ['Help me choose', 'contact.html']]],
     ['Learning tools', [['CBT practice test', 'cbt.html'], ['Student portal', PORTAL_HOME]]]] },
   { key: 'admissions', label: 'Admissions', cols: [
@@ -85,7 +89,7 @@ const NAV = [
     ['Next step', [['Send an enquiry', 'contact.html#enquire'], ['Visit the hub', 'contact.html#map'], ['Register a child', 'programmes.html#p-kids']]]],
     note: ['Join a course in four steps', 'Send a message, choose your course, come and see us, and start.', 'Send an enquiry', 'contact.html#enquire'] },
   { key: 'facilities', label: 'Facilities' }, { key: 'gallery', label: 'Gallery' }, { key: 'cbt', label: 'CBT practice' }];
-const a = ([t, href, n]) => `<a href="${href}">${t}${n ? `<small>${n} courses</small>` : ''}</a>`;
+const a = ([t, href, n, c]) => `<a href="${href}">${c ? `<span><i style="--c:${c}"></i>${t}</span>` : t}${n ? `<small>${n} courses</small>` : ''}</a>`;
 const col = ([t, links], cls = '') => `<div class="col${cls}"><p>${t}</p>${links.map(a).join('')}</div>`;
 const mega = m => `<div class="mega" id="m-${m.key}"><div class="wrap">${m.wide ? col(m.wide, ' wide') : ''}${m.cols.map(c => col(c)).join('')}${
   m.card ? `<a class="mcard" href="${m.card[3]}"><img src="assets/photos/${m.card[0]}" alt="" loading="lazy"><strong>${m.card[1]}</strong><span>${m.card[2]}</span></a>` : ''}${
@@ -109,11 +113,13 @@ const finder = FIND.slice(0, 6).map(found).join('');
 // ---- Inner pages: banner and side menu, from the settings on the first line of each page ----
 const SIDES = { about: ['About the hub', [['About us', 'about'], ['Facilities', 'facilities'], ['Gallery', 'gallery'], ['Contact', 'contact'], ['Privacy notice', 'privacy']]],
   study: ['Study with us', [['Programmes', 'programmes'], ['Admissions and fees', 'admissions'], ['CBT practice', 'cbt'], ['Contact', 'contact']]] };
-const banner = m => !m.h1 ? '' : `<section class="banner${m.cutout ? ' cut' : ''}"><div class="wrap">
+const banner = m => !m.h1 ? '' : `<section class="banner${m.cutout ? ' cut' : ''}${m.dark ? ' dark' : ''}" style="--c:${m.c}"><div class="wrap">
   <div><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">${m.crumb}</span></nav>
-  <p class="eyebrow">${m.eyebrow}</p><h1>${m.h1}</h1><p class="lede">${m.lede}</p></div>${m.photo ? `<img src="assets/${m.photo}" alt="" style="object-position:${m.pos || '50% 30%'}">` : ''}</div></section>\n`;
+  <p class="eyebrow">${m.eyebrow}</p><h1>${m.h1}</h1><p class="lede">${m.lede}</p>${m.jump ? jump : ''}</div>${m.photo ? `<img src="assets/${m.photo}" alt="" style="object-position:${m.pos || '50% 30%'}">` : ''}</div>${m.strip ? `<svg class="strip" viewBox="0 58 720 282" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#${m.strip}"/></svg>` : ''}</section>\n`;
 const aside = (m, name, body) => {
   if (!m.side) return body;
+  // anything above <!--inner--> runs the full width of the page, without the side menu
+  if (body.includes('<!--inner-->')) { const [top, rest] = body.split('<!--inner-->'); return top + aside(m, name, rest.trim()); }
   const [t, links] = SIDES[m.side], here = [...body.matchAll(/<section[^>]*\bid="([\w-]+)"[^>]*>[\s\S]*?<h2[^>]*>([\s\S]*?)<\/h2>/g)];
   return `<div class="inner"><div class="wrap"><aside class="side"><nav aria-label="${t}"><p>${t}</p>${links.map(([x, k]) => `<a href="${k}.html"${k === name ? ' aria-current="page"' : ''}>${x}</a>`).join('')}</nav>${
     here.length > 1 ? `<nav class="toc" aria-label="On this page"><p>On this page</p>${here.map(([, id, h], i) => `<a href="#${id}"><b>${i + 1}</b>${h}</a>`).join('')}</nav>` : ''}</aside>
@@ -121,7 +127,7 @@ const aside = (m, name, body) => {
 ${body}
 </div></div></div>`;
 };
-const FILL = { fees, programmes, preview, proglist, figures, starterFacts, focus, finder, options, arrow: ic('arrow'), courseCount: all.length };
+const FILL = { fees, programmes, panels, figures, starterFacts, focus, finder, options, arrow: ic('arrow'), courseCount: all.length };
 
 for (const file of fs.readdirSync(__dirname + '/src/pages')) {
   const name = file.replace('.html', '');
@@ -133,7 +139,7 @@ for (const file of fs.readdirSync(__dirname + '/src/pages')) {
     .replaceAll('{{title}}', meta.title).replaceAll('{{description}}', meta.description)
     .replace('{{nav}}', () => nav(name)).replace('{{menu}}', () => menu(name))
     .replace('{{head}}', () => head(name, meta))
-    .replace('{{drawings}}', () => name === 'gallery' ? drawings : '').replace('{{body}}', () => body);
+    .replace('{{drawings}}', () => name === 'gallery' || /href="#[ias]-/.test(body) ? drawings : '').replace('{{body}}', () => body);
   // The 404 page is shown at any address, so its links must start from the top of the site.
   if (name === '404') page = page.replace(/ (href|src)="(?![a-z]+:|#|\/)/g, ' $1="/');
   if (/\{\{/.test(page)) throw new Error(`${file} still has an unfilled {{...}}`);

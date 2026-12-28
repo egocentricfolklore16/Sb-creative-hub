@@ -31,6 +31,114 @@ if ($('#film')) {
   play();
 }
 
+// ---- Hero: programme tiles wired to the hub ----
+if ($('#tiles')) {
+  const hero = $('#hero'), mark = $('#hubmark'), svg = $('#wires');
+  const colours = ['var(--sky)', 'var(--rose)', 'var(--violet)', 'var(--coral)', 'var(--leaf)', '#fff'];
+  const NS = 'http://www.w3.org/2000/svg';
+  const tiles = $$('.tile').map((el, i) => {
+    const wire = document.createElementNS(NS, 'path');
+    wire.setAttribute('fill', 'none');
+    wire.setAttribute('stroke-width', innerWidth <= 860 ? 7 : 11);
+    wire.style.stroke = colours[i];
+    svg.append(wire);
+    return { el, wire, x: 0, y: 0, vx: 0, vy: 0, hx: 0, hy: 0, moved: 0 };
+  });
+  let hub = { x: 0, y: 0 }, size = 120, mouse = null, held = null, visible = true, raf = 0, W = 0, last = 0;
+
+  function layout(snap) {
+    const h = hero.getBoundingClientRect();
+    W = h.width; size = tiles[0].el.offsetWidth;
+    const small = W <= 860;
+    if (small) {
+      const top = $('.pitch').offsetTop + $('.pitch').offsetHeight + 24, gap = (W - 40 - size * 3) / 2;
+      hub = { x: W / 2, y: top + size * 1.25 };
+      tiles.forEach((t, i) => { t.hx = 20 + (size + gap) * (i >> 1); t.hy = top + (i % 2 ? size * 1.5 : 0); });
+    } else {
+      const right = W - size - Math.max(W * .04, 20, (W - 1264) / 2), left = Math.max(W * .6, right - size * 3.2), low = h.height - size - 34;
+      hub = { x: left - size * .45, y: h.height - size * 1.12 - 34 };
+      tiles.forEach((t, i) => { t.hx = left + (right - left) * i / (tiles.length - 1); t.hy = i % 2 ? low : low - size * 1.14; });
+    }
+    const m = mark.getBoundingClientRect();
+    mark.style.transform = `translate(${hub.x - m.width * .42}px,${hub.y - m.height * .4}px)`;
+    if (snap) tiles.forEach(t => { t.x = t.hx; t.y = t.hy; t.vx = t.vy = 0; });
+    draw();
+  }
+  function draw() {
+    for (const t of tiles) {
+      const cx = t.x + size / 2, cy = t.y + size / 2, tilt = Math.max(-14, Math.min(14, t.vx * .9));
+      t.el.style.transform = `translate(${t.x}px,${t.y}px) rotate(${tilt}deg)`;
+      const mx = (hub.x + cx) / 2, my = (hub.y + cy) / 2 + 18;
+      t.wire.setAttribute('d', `M${hub.x} ${hub.y}Q${mx} ${my} ${cx} ${cy}`);
+    }
+  }
+  const STEP = 1000 / 60; // same speed on every display
+  function tick(now) {
+    raf = 0;
+    if (!last) last = now - STEP;
+    for (let k = 0; now - last >= STEP && k < 90; k++) { step(now); last += STEP; }
+    if (now - last >= STEP) last = now;
+    draw(); run();
+  }
+  function step(now) {
+    tiles.forEach((t, i) => {
+      if (t === held) return;
+      let tx = t.hx, ty = t.hy + Math.sin(now / 1100 + i * 1.7) * 5;
+      if (mouse && !held) {
+        const dx = t.x + size / 2 - mouse.x, dy = t.y + size / 2 - mouse.y, d = Math.hypot(dx, dy) || 1;
+        // lean gently towards a nearby pointer, so tiles stay easy to click
+        if (d < 260) { const k = (1 - d / 260) * 16; tx -= dx / d * k; ty -= dy / d * k; }
+      }
+      t.vx = (t.vx + (tx - t.x) * .06) * .84; t.vy = (t.vy + (ty - t.y) * .06) * .84;
+      t.x += t.vx; t.y += t.vy;
+    });
+  }
+  const run = () => { if (!raf && visible && !calm.matches) raf = requestAnimationFrame(tick); };
+
+  const at = e => { const r = hero.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  hero.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') mouse = at(e); });
+  hero.addEventListener('pointerleave', () => mouse = null);
+  for (const t of tiles) {
+    let off;
+    t.el.addEventListener('dragstart', e => e.preventDefault());
+    t.el.addEventListener('pointerdown', e => {
+      t.moved = 0;
+      if (e.pointerType !== 'mouse' || e.button) return;
+      const p = at(e); off = { x: p.x - t.x, y: p.y - t.y }; held = t; t.el.setPointerCapture(e.pointerId);
+    });
+    t.el.addEventListener('pointermove', e => {
+      if (held !== t) return;
+      const p = at(e), nx = p.x - off.x, ny = p.y - off.y;
+      t.moved += Math.hypot(nx - t.x, ny - t.y); t.vx = nx - t.x; t.vy = ny - t.y; t.x = nx; t.y = ny; draw();
+    });
+    const drop = () => { if (held === t) { held = null; if (calm.matches) layout(true); } };
+    t.el.addEventListener('pointerup', drop); t.el.addEventListener('pointercancel', drop);
+    t.el.addEventListener('click', e => {
+      if (t.moved > 6 && e.detail) e.preventDefault(); // it was a drag, not a click (a key press has detail 0)
+      t.moved = 0;
+    });
+  }
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(hero);
+  new ResizeObserver(() => layout(true)).observe(hero);
+  Promise.resolve().then(() => {
+    layout(true);
+    if (!calm.matches) { tiles.forEach((t, i) => { t.x = hub.x - size / 2; t.y = hub.y - size / 2; t.vy = -6 - i * 2; }); draw(); }
+    run();
+  });
+  document.fonts?.ready.then(() => layout(false));
+  calm.addEventListener('change', () => { layout(true); run(); });
+}
+
+// ---- Programme panels ----
+function openPanel(i) {
+  $$('.panel').forEach((p, k) => { p.classList.toggle('on', k === i); $('button', p).setAttribute('aria-expanded', k === i); });
+}
+$$('.panel button').forEach((b, i) => b.addEventListener('click', () => {
+  openPanel(i);
+  // on wide screens the pressed button hides, so hand focus to the panel's link
+  if (innerWidth > 860) $$('.panel')[i].querySelector('.body .btn').focus({ preventScroll: true });
+}));
+
 // ---- Main menu: opens on hover with a mouse, or with the small arrow button ----
 {
   const items = $$('.links .has'); let wait = 0;
@@ -94,17 +202,12 @@ if ($('#film')) {
   });
 }
 
-// ---- Home page: pillars, programme list and spaces ----
+// ---- Home page: pillars and spaces ----
 {
   const pillars = $$('.pillars article'), widen = p => pillars.forEach(x => x.classList.toggle('on', x === p));
   pillars.forEach(p => { p.addEventListener('pointerenter', () => widen(p)); });
   pillars.forEach(p => p.addEventListener('focusin', () => widen(p))); // the link in a closed pillar can still be reached by keyboard
   if (pillars.length) widen(pillars[0]);
-
-  const rows = $$('#proglist a'), cards = $$('#pcards .pcard');
-  rows.forEach((r, i) => ['pointerenter', 'focus'].forEach(ev => r.addEventListener(ev, () => {
-    rows.forEach((x, k) => x.classList.toggle('on', k === i)); cards.forEach((x, k) => x.classList.toggle('on', k === i));
-  })));
 
   if ($('#life')) {
     const spaces = $$('#life li'), pics = $$('.frames>img'); let at = 0;
