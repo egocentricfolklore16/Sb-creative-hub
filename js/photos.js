@@ -20,6 +20,7 @@ window.PHOTOS = {
     { src: 'assets/photos/opening-01.webp', cat: 'opening', caption: 'Opening day at the hub', home: true,
       text: 'The team and guests cut the ribbon, heard a few words and looked round the rooms. See the day in pictures.' },
     { src: 'assets/photos/workspace-01.webp', cat: 'workspace', caption: 'In the podcast studio', home: true },
+    { src: 'assets/photos/hub-film.webp', video: 'assets/photos/hub-film.mp4', cat: 'opening', caption: 'The hub in 44 seconds' },
     { src: 'assets/photos/opening-02.webp', cat: 'opening', caption: 'The ribbon on the door' },
     { src: 'assets/photos/opening-03.webp', cat: 'opening', caption: 'Cutting the ribbon', home: true },
     { src: 'assets/photos/workspace-02.webp', cat: 'workspace', caption: 'The workspace', home: true },

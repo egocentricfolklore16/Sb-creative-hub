@@ -8,7 +8,7 @@ const API = 'https://ucahgvjnblbnykimaxet.supabase.co', domain = site.domain.rep
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT);
 const pages = fs.readdirSync(__dirname + '/src/pages');
 for (const f of pages) fs.copyFileSync(path.join(__dirname, f), path.join(OUT, f));
-for (const d of ['assets', 'css', 'js', 'portal']) fs.cpSync(path.join(__dirname, d), path.join(OUT, d), { recursive: true });
+for (const d of ['assets', 'css', 'js', 'portal']) fs.cpSync(path.join(__dirname, d), path.join(OUT, d), { recursive: true, filter: f => path.basename(f) !== 'Gna0F3toTpXbrdd7i2F5pg.mp4' }); // the full-size original of hub-film.mp4, which no page uses
 
 fs.writeFileSync(OUT + '/_headers', `/*
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${API}; font-src 'self'; media-src 'self'; connect-src 'self' ${API}; frame-src https://maps.google.com https://www.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'

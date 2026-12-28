@@ -269,6 +269,15 @@ if ($('#exam')) {
   show();
 }
 
+// ---- Home page film: click the cover picture to play ----
+{
+  const v = $('.reel video'), b = $('.reel .play');
+  if (v && b) {
+    b.hidden = false; v.controls = false; // the usual controls come back once it plays
+    b.onclick = () => { b.hidden = true; v.controls = true; v.focus(); v.play().catch(() => {}); };
+  }
+}
+
 // ---- Gallery ----
 {
   // Drawings used until a category has photos: [drawing, category, caption, viewBox width, colour]
