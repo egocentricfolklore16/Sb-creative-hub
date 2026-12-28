@@ -3,7 +3,6 @@
 const fs = require('fs');
 const read = f => fs.readFileSync(__dirname + '/src/' + f, 'utf8');
 const layout = read('layout.html'), drawings = read('drawings.svg.html');
-const NAV = [['about', 'About'], ['programmes', 'Programmes'], ['admissions', 'Admissions'], ['facilities', 'Facilities'], ['gallery', 'Gallery'], ['cbt', 'CBT practice'], ['contact', 'Contact']];
 
 const site = JSON.parse(read('site.json')), domain = site.domain && 'https://' + site.domain.replace(/^https?:\/\/|\/$/g, '');
 const head = (name, m) => name === '404' ? '<meta name="robots" content="noindex">\n' : [['og:site_name', 'SB Creative Hub'], ['og:type', 'website'], ['og:title', m.title], ['og:description', m.description],
@@ -28,45 +27,116 @@ const courseName = c => { const more = c.name.slice(title(c).length + 2, -1); re
 const offer = p => priced(p)
   ? `<table><thead><tr><th>Course</th><th>Length</th><th>Fee</th></tr></thead><tbody>${p.courses.map(c => `<tr><th scope="row">${courseName(c)}</th>${cell('Length', c.length, title(c))}${cell('Fee', c.fee && naira(c.fee), title(c))}</tr>`).join('')}</tbody></table>`
   : `<ul>${p.courses.map(c => `<li>${courseName(c)}</li>`).join('')}</ul><p>Pick a course to ask us about its length and fee.</p>`;
-const programmes = PROGS.map(p => `<section class="prog${p.dark ? ' dark' : ''}" id="${p.id}" style="--c:${p.colour}">
-  <div class="txt">
-    <h2>${esc(p.name)}</h2>
-    <p>${esc(p.about)}</p>
-    <h3>A good fit if</h3>
-    <ul>${p.fits.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
-    <a class="btn" href="${link(p.name)}">${esc(p.ask)}</a>
+const ic = n => `<svg class="ic" aria-hidden="true"><use href="#ic-${n}"/></svg>`;
+const more = (href, text, cls = '') => `<a class="more${cls}" href="${href}">${text}${ic('arrow')}</a>`;
+const two = n => String(n).padStart(2, '0'), count = p => `${p.courses.length} courses`;
+const summary = p => count(p) + (priced(p) ? `, from ${naira(cheapest(p))}` : '');
+
+const programmes = PROGS.map((p, i) => `<section class="card prog" id="${p.id}">
+  <div class="proghead">
+    <div>
+      <p class="eyebrow">Programme ${two(i + 1)}</p>
+      <h2>${esc(p.name)}</h2>
+      <p>${esc(p.about)}</p>
+      <h3>A good fit if</h3>
+      <ul class="ticks">${p.fits.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+    </div>
+    <img src="assets/photos/${p.photo}" alt="" loading="lazy" width="1080" height="720" style="object-position:${p.pos || '50% 30%'}">
   </div>
   <div class="offer"><h3>${priced(p) ? 'Courses and fees' : 'Courses'}</h3>${offer(p)}</div>
-  <svg class="pic" viewBox="0 0 640 380" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><use href="#a-${p.drawing}"/></svg>
+  <a class="btn" href="${link(p.name)}">${esc(p.ask)}</a>
 </section>`).join('\n');
 
-const panels = '<div class="panels" id="panels">' + PROGS.map((p, i) => `
-    <article class="panel${p.dark ? ' dark' : ''}${i ? '' : ' on'}" style="--c:${p.colour}">
-      <h3><button aria-expanded="${!i}" aria-controls="b-${p.drawing}"><svg aria-hidden="true"><use href="#i-${p.icon}"/></svg><span>${esc(p.short)}</span></button></h3>
-      <div class="body" id="b-${p.drawing}"><div class="in">
-        <p class="name" aria-hidden="true">${esc(p.short)}</p>
-        <p>${esc(p.about)} <strong>${p.courses.length} courses${priced(p) ? `, from ${naira(cheapest(p))}` : ''}.</strong></p>
-        <a class="btn" href="programmes.html#${p.id}">See the courses</a>
-        <svg class="art" viewBox="0 0 640 380" aria-hidden="true"><use href="#a-${p.drawing}"/></svg>
-      </div></div>
-    </article>`).join('') + '\n  </div>';
+// Home page: numbered list of programmes, with a picture card that follows the one you point at.
+const preview = PROGS.map((p, i) => `<article class="pcard${i ? '' : ' on'}"><img src="assets/photos/${p.photo}" alt="" loading="lazy" style="object-position:${p.pos || '50% 30%'}">
+      <p class="tag"><span>${summary(p)}</span><span>${two(i + 1)} / ${two(PROGS.length)}</span></p>
+      <h3>${esc(p.name)}</h3><p>${esc(p.about)}</p>${more(`programmes.html#${p.id}`, 'See the courses', ' gold')}</article>`).join('');
+const proglist = PROGS.map((p, i) => `<li><a href="programmes.html#${p.id}"${i ? '' : ' class="on"'}><span class="no">${two(i + 1)}</span><span class="nm">${esc(p.name)}<small>${esc(p.about)}</small></span><span class="ct">${count(p)}</span>${ic('arrow')}</a></li>`).join('');
+
+// Home page: figures worked out from the course list, so they are always true.
+const all = PROGS.flatMap(p => p.courses), lengths = all.map(c => c.length).filter(Boolean).sort((a, b) => days(a) - days(b));
+const figures = [[PROGS.length, 'Programmes to choose from'], [all.length, 'Hands-on courses'], [naira(Math.min(...PROGS.filter(priced).map(cheapest))), 'Lowest course fee'], [lengths[0], 'Shortest course'], [lengths.at(-1), 'Longest course']]
+  .map(([n, t]) => `<div><dt>${t}</dt><dd>${n}</dd></div>`).join('');
+const starter = PROGS[0].courses[0], starterFacts = `<dl class="mini"><div><dt>Length</dt><dd>${starter.length || 'Ask us'}</dd></div><div><dt>Fee</dt><dd>${starter.fee ? naira(starter.fee) : 'Ask us'}</dd></div></dl>`;
+
+// Home page: "In focus" shows the photos marked home: true in js/photos.js. The first is the large one.
+const PHOTOS = (w => { new Function('window', fs.readFileSync(__dirname + '/js/photos.js', 'utf8'))(w); return w.PHOTOS; })({});
+const CATS = { opening: 'Opening ceremony', workspace: 'Workspace' };
+const [lead, ...rest] = PHOTOS.gallery.filter(p => p.home);
+const shot = p => `<span class="ph"><img src="${p.src}" alt="" loading="lazy">${p.video ? `<i>${ic('play')}</i>` : ''}</span>`;
+const focus = `<a class="lead" href="gallery.html#${lead.cat}">${shot(lead)}<span class="tx"><b class="chip">${CATS[lead.cat]}</b><strong>${esc(lead.caption)}</strong><span>${esc(lead.text || '')}</span><em class="more">See the pictures${ic('arrow')}</em></span></a>
+    <div class="cards">${rest.slice(0, 4).map(p => `<a href="gallery.html#${p.cat}">${shot(p)}<span class="tx"><strong>${esc(p.caption)}</strong><b class="chip">${p.video ? 'Video' : CATS[p.cat]}</b></span></a>`).join('')}</div>`;
+
 const options = PROGS.map(p => `<optgroup label="${esc(p.name)}"><option value="${esc(p.name)}">${esc(p.short)}: help me choose</option>${p.courses.map(c => `<option>${esc(title(c))}</option>`).join('')}</optgroup>`).join('');
-const jump = PROGS.map(p => `<a href="#${p.id}">${esc(p.short)}</a>`).join('');
-const FILL = { fees, programmes, panels, options, jump, courseCount: PROGS.reduce((n, p) => n + p.courses.length, 0) };
+
+// ---- Menus ----
+const PORTAL_HOME = 'portal/index.html', MAPS = 'https://maps.app.goo.gl/7LVnufTxiTp5wtKM7';
+const NAV = [
+  { key: 'about', label: 'About', cols: [
+    ['The hub', [['About us', 'about.html'], ['Training, media, innovation', 'about.html#pillars'], ['Company details', 'about.html#company'], ['Privacy notice', 'privacy.html']]],
+    ['Look around', [['Facilities', 'facilities.html'], ['Opening ceremony', 'gallery.html#opening'], ['Workspace pictures', 'gallery.html#workspace']]],
+    ['Find us', [['Contact and enquiries', 'contact.html'], ['Map and directions', 'contact.html#map'], ['Call 0810 417 0852', 'tel:+2348104170852']]]],
+    card: ['workspace-01.webp', 'Inside the hub', 'Tour the workspace, studio and training room.', 'facilities.html'] },
+  { key: 'programmes', label: 'Programmes', wide: ['Programmes', PROGS.map(p => [esc(p.name), `programmes.html#${p.id}`, p.courses.length])], cols: [
+    ['Choosing', [['All programmes', 'programmes.html'], ['Fees and start dates', 'admissions.html#fees'], ['Help me choose', 'contact.html']]],
+    ['Learning tools', [['CBT practice test', 'cbt.html'], ['Student portal', PORTAL_HOME]]]] },
+  { key: 'admissions', label: 'Admissions', cols: [
+    ['How to join', [['Four steps to register', 'admissions.html#steps'], ['Fees and start dates', 'admissions.html#fees'], ['Free for students', 'admissions.html#free'], ['Questions people ask', 'admissions.html#questions']]],
+    ['Next step', [['Send an enquiry', 'contact.html#enquire'], ['Visit the hub', 'contact.html#map'], ['Register a child', 'programmes.html#p-kids']]]],
+    note: ['Join a course in four steps', 'Send a message, choose your course, come and see us, and start.', 'Send an enquiry', 'contact.html#enquire'] },
+  { key: 'facilities', label: 'Facilities' }, { key: 'gallery', label: 'Gallery' }, { key: 'cbt', label: 'CBT practice' }];
+const a = ([t, href, n]) => `<a href="${href}">${t}${n ? `<small>${n} courses</small>` : ''}</a>`;
+const col = ([t, links], cls = '') => `<div class="col${cls}"><p>${t}</p>${links.map(a).join('')}</div>`;
+const mega = m => `<div class="mega" id="m-${m.key}"><div class="wrap">${m.wide ? col(m.wide, ' wide') : ''}${m.cols.map(c => col(c)).join('')}${
+  m.card ? `<a class="mcard" href="${m.card[3]}"><img src="assets/photos/${m.card[0]}" alt="" loading="lazy"><strong>${m.card[1]}</strong><span>${m.card[2]}</span></a>` : ''}${
+  m.note ? `<div class="mnote"><strong>${m.note[0]}</strong><span>${m.note[1]}</span><a class="btn gold" href="${m.note[3]}">${m.note[2]}</a></div>` : ''}</div></div>`;
+const nav = name => '<ul>' + NAV.map(m => `<li${m.cols ? ' class="has"' : ''}><a href="${m.key}.html"${m.key === name ? ' aria-current="page"' : ''}>${m.label}</a>${
+  m.cols ? `<button aria-expanded="false" aria-controls="m-${m.key}" aria-label="${m.label} menu">${ic('down')}</button>${mega(m)}` : ''}</li>`).join('') + '</ul>';
+const menu = name => NAV.filter(m => m.cols).map(m => `<details><summary>${m.label}</summary><div>${[...(m.wide ? [m.wide] : []), ...m.cols].map(c => col(c)).join('')}</div></details>`).join('') +
+  [...NAV.filter(m => !m.cols).map(m => [m.label, m.key]), ['Contact', 'contact'], ['Student and staff portal', 'portal/index']].map(([t, k]) => `<a href="${k}.html"${k === name ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+
+// ---- Search: src/finder.json lists the places people look for; every course is added to it ----
+const FIND = JSON.parse(read('finder.json')).map(f => ({ t: f.title, k: f.kind, u: f.url, w: f.who, x: f.words || '' }));
+for (const p of PROGS) {
+  const kids = p.id === 'p-kids', who = kids ? ['parent'] : ['new'];
+  FIND.push({ t: p.name, k: `Programme, ${summary(p)}`, u: `programmes.html#${p.id}`, w: who, x: p.about });
+  for (const c of p.courses) FIND.push({ t: title(c), k: ['Course', c.length, c.fee && naira(c.fee)].filter(Boolean).join(', '), u: `programmes.html#${p.id}`, w: who, x: `${c.name} ${p.name}` });
+}
+fs.writeFileSync(__dirname + '/js/search-data.js', '// Made by build.js from src/finder.json and src/courses.json. Do not edit.\nwindow.FIND = ' + JSON.stringify(FIND) + ';\n');
+const found = f => `<li><a href="${f.u}"><span>${esc(f.t)}<small>${esc(f.k)}</small></span>${ic('arrow')}</a></li>`;
+const finder = FIND.slice(0, 6).map(found).join('');
+
+// ---- Inner pages: banner and side menu, from the settings on the first line of each page ----
+const SIDES = { about: ['About the hub', [['About us', 'about'], ['Facilities', 'facilities'], ['Gallery', 'gallery'], ['Contact', 'contact'], ['Privacy notice', 'privacy']]],
+  study: ['Study with us', [['Programmes', 'programmes'], ['Admissions and fees', 'admissions'], ['CBT practice', 'cbt'], ['Contact', 'contact']]] };
+const banner = m => !m.h1 ? '' : `<section class="banner${m.cutout ? ' cut' : ''}"><div class="wrap">
+  <div><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">${m.crumb}</span></nav>
+  <p class="eyebrow">${m.eyebrow}</p><h1>${m.h1}</h1><p class="lede">${m.lede}</p></div>${m.photo ? `<img src="assets/${m.photo}" alt="" style="object-position:${m.pos || '50% 30%'}">` : ''}</div></section>\n`;
+const aside = (m, name, body) => {
+  if (!m.side) return body;
+  const [t, links] = SIDES[m.side], here = [...body.matchAll(/<section[^>]*\bid="([\w-]+)"[^>]*>[\s\S]*?<h2[^>]*>([\s\S]*?)<\/h2>/g)];
+  return `<div class="inner"><div class="wrap"><aside class="side"><nav aria-label="${t}"><p>${t}</p>${links.map(([x, k]) => `<a href="${k}.html"${k === name ? ' aria-current="page"' : ''}>${x}</a>`).join('')}</nav>${
+    here.length > 1 ? `<nav class="toc" aria-label="On this page"><p>On this page</p>${here.map(([, id, h], i) => `<a href="#${id}"><b>${i + 1}</b>${h}</a>`).join('')}</nav>` : ''}</aside>
+<div class="stack">
+${body}
+</div></div></div>`;
+};
+const FILL = { fees, programmes, preview, proglist, figures, starterFacts, focus, finder, options, arrow: ic('arrow'), courseCount: all.length };
 
 for (const file of fs.readdirSync(__dirname + '/src/pages')) {
   const name = file.replace('.html', '');
   let body = read('pages/' + file);
   const meta = JSON.parse(body.match(/^<!--(\{.*?\})-->/s)[1]);
-  body = body.replace(/^<!--.*?-->\s*/s, '').replace(/\{\{part:([\w-]+)\}\}/g, (_, p) => read(`parts/${p}.html`)).replace(/\{\{(\w+)\}\}/g, (all, k) => FILL[k] ?? all);
-  const nav = list => list.map(([k, t]) => `<a href="${k}.html"${k === name ? ' aria-current="page"' : ''}>${t}</a>`).join('');
-  let page = layout
+  const fill = t => t.replace(/\{\{part:([\w-]+)\}\}/g, (_, p) => read(`parts/${p}.html`)).replace(/\{\{(\w+)\}\}/g, (whole, k) => FILL[k] ?? whole);
+  body = fill(banner(meta)) + aside(meta, name, fill(body.replace(/^<!--.*?-->\s*/s, '')).trim());
+  let page = fill(layout)
     .replaceAll('{{title}}', meta.title).replaceAll('{{description}}', meta.description)
-    .replaceAll('{{nav}}', nav(NAV.slice(0, -1))).replaceAll('{{menu}}', nav([['index', 'Home'], ...NAV, ['portal/index', 'Student and staff portal']]))
+    .replace('{{nav}}', () => nav(name)).replace('{{menu}}', () => menu(name))
     .replace('{{head}}', () => head(name, meta))
-    .replace('{{drawings}}', () => drawings).replace('{{body}}', () => body);
+    .replace('{{drawings}}', () => name === 'gallery' ? drawings : '').replace('{{body}}', () => body);
   // The 404 page is shown at any address, so its links must start from the top of the site.
   if (name === '404') page = page.replace(/ (href|src)="(?![a-z]+:|#|\/)/g, ' $1="/');
+  if (/\{\{/.test(page)) throw new Error(`${file} still has an unfilled {{...}}`);
   fs.writeFileSync(`${__dirname}/${file}`, page);
   console.log('built', file);
 }

@@ -23,8 +23,7 @@ if ($('#film')) {
   }
   function play() {
     clearInterval(timer);
-    film.classList.toggle('still', paused); btn.classList.toggle('off', paused);
-    btn.setAttribute('aria-label', paused ? 'Play background' : 'Pause background');
+    film.classList.toggle('still', paused); btn.textContent = paused ? 'Play background' : 'Pause background';
     if (!paused && shots.length > 1) timer = setInterval(() => { if (!document.hidden) cut(); }, HOLD);
   }
   btn.addEventListener('click', () => { paused = !paused; play(); });
@@ -32,113 +31,91 @@ if ($('#film')) {
   play();
 }
 
-// ---- Hero: programme tiles wired to the hub ----
-if ($('#tiles')) {
-  const hero = $('#hero'), mark = $('#hubmark'), svg = $('#wires');
-  const colours = ['var(--sky)', 'var(--rose)', 'var(--violet)', 'var(--coral)', 'var(--leaf)', '#fff'];
-  const NS = 'http://www.w3.org/2000/svg';
-  const tiles = $$('.tile').map((el, i) => {
-    const wire = document.createElementNS(NS, 'path');
-    wire.setAttribute('fill', 'none');
-    wire.setAttribute('stroke-width', innerWidth < 900 ? 7 : 11);
-    wire.style.stroke = colours[i];
-    svg.append(wire);
-    return { el, wire, x: 0, y: 0, vx: 0, vy: 0, hx: 0, hy: 0, moved: 0 };
+// ---- Main menu: opens on hover with a mouse, or with the small arrow button ----
+{
+  const items = $$('.links .has'); let wait = 0;
+  const set = (li, on) => { li.classList.toggle('open', on); $('button', li).setAttribute('aria-expanded', on); };
+  const only = li => { clearTimeout(wait); items.forEach(x => set(x, x === li)); };
+  for (const li of items) {
+    li.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { clearTimeout(wait); wait = setTimeout(() => only(li), $('.links .open') ? 60 : 130); } });
+    li.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { clearTimeout(wait); wait = setTimeout(() => only(null), 220); } });
+    $('button', li).addEventListener('click', () => only(li.classList.contains('open') ? null : li));
+    li.addEventListener('focusout', e => { if (e.relatedTarget && !li.contains(e.relatedTarget)) set(li, false); });
+    $('.mega', li).addEventListener('click', e => { if (e.target.closest('a')) only(null); });
+  }
+  document.addEventListener('keydown', e => {
+    const open = $('.links .open'); if (e.key !== 'Escape' || !open) return;
+    if ($('.mega', open).contains(document.activeElement)) $('button', open).focus();
+    only(null);
   });
-  let hub = { x: 0, y: 0 }, size = 120, mouse = null, held = null, visible = true, raf = 0, W = 0, last = 0;
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.links')) only(null); });
+  // a link to another part of the same page does not reload it, so close the phone menu ourselves
+  $('#menu').addEventListener('click', e => { if (e.target.closest('a')) $('#menu').hidePopover?.(); });
+}
 
-  function layout(snap) {
-    const h = hero.getBoundingClientRect();
-    W = h.width; size = tiles[0].el.offsetWidth;
-    const small = W <= 900;
-    if (small) {
-      const top = $('.pitch').offsetTop + $('.pitch').offsetHeight + 24, gap = (W - 40 - size * 3) / 2;
-      hub = { x: W / 2, y: top + size * 1.25 };
-      tiles.forEach((t, i) => { t.hx = 20 + (size + gap) * (i >> 1); t.hy = top + (i % 2 ? size * 1.5 : 0); });
-    } else {
-      const right = W - size - Math.max(W * .05, 20), left = Math.max(W * .6, right - size * 3.2), low = h.height - size - 34;
-      hub = { x: left - size * .45, y: h.height - size * 1.12 - 34 };
-      tiles.forEach((t, i) => { t.hx = left + (right - left) * i / (tiles.length - 1); t.hy = i % 2 ? low : low - size * 1.14; });
-    }
-    const m = mark.getBoundingClientRect();
-    mark.style.transform = `translate(${hub.x - m.width * .42}px,${hub.y - m.height * .4}px)`;
-    if (snap) tiles.forEach(t => { t.x = t.hx; t.y = t.hy; t.vx = t.vy = 0; });
+// ---- Search: the finder on the home page and the Search button share one list (js/search-data.js) ----
+{
+  const FIND = window.FIND || [], root = $('.logo').getAttribute('href').startsWith('/') ? '/' : '';
+  const plain = t => t.toLowerCase().replace(/[^a-z0-9₦/ ]+/g, ' ');
+  const index = FIND.map(f => ({ ...f, name: plain(f.t), all: plain(`${f.t} ${f.k} ${f.x}`).split(/[\s/]+/) }));
+  const search = (q, who) => {
+    const words = plain(q).split(/[\s/]+/).filter(Boolean), pool = who ? index.filter(f => f.w.includes(who)) : index;
+    if (!words.length) return pool.slice(0, 6);
+    return pool.filter(f => words.every(w => f.all.some(x => x.startsWith(w))))
+      .map(f => ({ f, n: (f.name.startsWith(words[0]) ? 4 : 0) + words.filter(w => f.name.split(/[\s/]+/).some(x => x.startsWith(w))).length }))
+      .sort((a, b) => b.n - a.n).map(r => r.f);
+  };
+  const row = f => {
+    const li = document.createElement('li'), a = document.createElement('a'), s = document.createElement('span'), k = document.createElement('small');
+    a.href = root + f.u; k.textContent = f.k; s.append(f.t, k); a.append(s);
+    a.insertAdjacentHTML('beforeend', '<svg class="ic" aria-hidden="true"><use href="#ic-arrow"/></svg>'); li.append(a); return li;
+  };
+  $$('.finder').forEach(box => {
+    const input = $('input', box), list = $('.found', box), status = $('.status', box), chips = $$('.chips button', box); let who = '';
+    $$('[hidden]', box).forEach(x => x.hidden = false);
+    const draw = () => {
+      const q = input.value.trim(), hits = search(q, who), shown = hits.slice(0, 8);
+      list.replaceChildren(...shown.map(row));
+      status.textContent = !q ? 'Good places to start.' : hits.length > 8 ? `Showing 8 of ${hits.length} results. Add a word to narrow it down.` : hits.length ? `${hits.length} result${hits.length > 1 ? 's' : ''}.` : `Nothing here matches “${q}”. Try another word, or call 0810 417 0852 and ask us.`;
+    };
+    input.addEventListener('input', draw);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (input.value.trim()) $('a', list)?.click(); } });
+    chips.forEach(b => b.onclick = () => { who = b.dataset.who; chips.forEach(c => c.setAttribute('aria-pressed', c === b)); draw(); });
+    $$('.try button', box).forEach(b => b.onclick = () => { input.value = b.textContent; draw(); input.focus({ preventScroll: true }); });
     draw();
-  }
-  function draw() {
-    for (const t of tiles) {
-      const cx = t.x + size / 2, cy = t.y + size / 2, tilt = Math.max(-14, Math.min(14, t.vx * .9));
-      t.el.style.transform = `translate(${t.x}px,${t.y}px) rotate(${tilt}deg)`;
-      const mx = (hub.x + cx) / 2, my = (hub.y + cy) / 2 + 18;
-      t.wire.setAttribute('d', `M${hub.x} ${hub.y}Q${mx} ${my} ${cx} ${cy}`);
-    }
-  }
-  const STEP = 1000 / 60; // same speed on every display
-  function tick(now) {
-    raf = 0;
-    if (!last) last = now - STEP;
-    for (let k = 0; now - last >= STEP && k < 90; k++) { step(now); last += STEP; }
-    if (now - last >= STEP) last = now;
-    draw(); run();
-  }
-  function step(now) {
-    tiles.forEach((t, i) => {
-      if (t === held) return;
-      let tx = t.hx, ty = t.hy + Math.sin(now / 1100 + i * 1.7) * 5;
-      if (mouse && !held) {
-        const dx = t.x + size / 2 - mouse.x, dy = t.y + size / 2 - mouse.y, d = Math.hypot(dx, dy) || 1;
-        // lean gently towards a nearby pointer, so tiles stay easy to click
-        if (d < 260) { const k = (1 - d / 260) * 16; tx -= dx / d * k; ty -= dy / d * k; }
-      }
-      t.vx = (t.vx + (tx - t.x) * .06) * .84; t.vy = (t.vy + (ty - t.y) * .06) * .84;
-      t.x += t.vx; t.y += t.vy;
-    });
-  }
-  const run = () => { if (!raf && visible && !calm.matches) raf = requestAnimationFrame(tick); };
-
-  const at = e => { const r = hero.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-  hero.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') mouse = at(e); });
-  hero.addEventListener('pointerleave', () => mouse = null);
-  for (const t of tiles) {
-    let off;
-    t.el.addEventListener('dragstart', e => e.preventDefault());
-    t.el.addEventListener('pointerdown', e => {
-      t.moved = 0;
-      if (e.pointerType !== 'mouse' || e.button) return;
-      const p = at(e); off = { x: p.x - t.x, y: p.y - t.y }; held = t; t.el.setPointerCapture(e.pointerId);
-    });
-    t.el.addEventListener('pointermove', e => {
-      if (held !== t) return;
-      const p = at(e), nx = p.x - off.x, ny = p.y - off.y;
-      t.moved += Math.hypot(nx - t.x, ny - t.y); t.vx = nx - t.x; t.vy = ny - t.y; t.x = nx; t.y = ny; draw();
-    });
-    const drop = () => { if (held === t) { held = null; if (calm.matches) layout(true); } };
-    t.el.addEventListener('pointerup', drop); t.el.addEventListener('pointercancel', drop);
-    t.el.addEventListener('click', e => {
-      if (t.moved > 6 && e.detail) e.preventDefault(); // it was a drag, not a click (a key press has detail 0)
-      t.moved = 0;
-    });
-  }
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(hero);
-  new ResizeObserver(() => layout(true)).observe(hero);
-  Promise.resolve().then(() => {
-    layout(true);
-    if (!calm.matches) { tiles.forEach((t, i) => { t.x = hub.x - size / 2; t.y = hub.y - size / 2; t.vy = -6 - i * 2; }); draw(); }
-    run();
   });
-  document.fonts?.ready.then(() => layout(false));
-  calm.addEventListener('change', () => { layout(true); run(); });
+  const dlg = $('#search'), open = () => { dlg.showModal(); $('input', dlg).focus(); $('input', dlg).select(); };
+  $('#open-search').onclick = open; $('#shut-search').onclick = () => dlg.close();
+  dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('.found a')) dlg.close(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || $('dialog[open]') || $('#menu:popover-open') || e.target.closest('input,textarea,select,[contenteditable]')) return;
+    e.preventDefault(); const f = $('#finder input'), r = f?.getBoundingClientRect();
+    if (f && r.top > 80 && r.bottom < innerHeight) f.focus(); else open();
+  });
 }
 
-// ---- Programme panels ----
-function openPanel(i) {
-  $$('.panel').forEach((p, k) => { p.classList.toggle('on', k === i); $('button', p).setAttribute('aria-expanded', k === i); });
+// ---- Home page: pillars, programme list and spaces ----
+{
+  const pillars = $$('.pillars article'), widen = p => pillars.forEach(x => x.classList.toggle('on', x === p));
+  pillars.forEach(p => { p.addEventListener('pointerenter', () => widen(p)); });
+  pillars.forEach(p => p.addEventListener('focusin', () => widen(p))); // the link in a closed pillar can still be reached by keyboard
+  if (pillars.length) widen(pillars[0]);
+
+  const rows = $$('#proglist a'), cards = $$('#pcards .pcard');
+  rows.forEach((r, i) => ['pointerenter', 'focus'].forEach(ev => r.addEventListener(ev, () => {
+    rows.forEach((x, k) => x.classList.toggle('on', k === i)); cards.forEach((x, k) => x.classList.toggle('on', k === i));
+  })));
+
+  if ($('#life')) {
+    const spaces = $$('#life li'), pics = $$('.frames>img'); let at = 0;
+    const show = i => {
+      at = (i + spaces.length) % spaces.length;
+      spaces.forEach((s, k) => { s.classList.toggle('on', k === at); $('button', s).setAttribute('aria-expanded', k === at); pics[k].classList.toggle('on', k === at); });
+    };
+    spaces.forEach((s, i) => $('button', s).onclick = () => show(i));
+    const [prev, next] = $$('.cap button'); prev.onclick = () => show(at - 1); next.onclick = () => show(at + 1);
+  }
 }
-$$('.panel button').forEach((b, i) => b.addEventListener('click', () => {
-  openPanel(i);
-  // on wide screens the pressed button hides, so hand focus to the panel's link
-  if (innerWidth > 900) $$('.panel')[i].querySelector('.body .btn').focus({ preventScroll: true });
-}));
 
 // ---- Enquiry form opens WhatsApp ----
 if ($('#enquire')) {
@@ -207,16 +184,10 @@ if ($('#exam')) {
     t.innerHTML = `<svg viewBox="0 0 ${p.w} 340" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Drawing: ${p.caption}" style="background:var(${p.c})"><use href="#${p.art}"/></svg>`;
     return t.content.firstChild;
   };
-  const card = (p, tag, i) => {
+  const card = (p, tag) => {
     const b = document.createElement(tag), s = document.createElement('span');
-    b.className = 'shotcard' + (i % 4 === 0 || i % 4 === 3 ? ' wide' : ''); s.textContent = (p.video ? 'Video: ' : '') + (p.caption || ''); b.append(picture(p), s); return b;
+    b.className = 'shotcard'; s.textContent = (p.video ? 'Video: ' : '') + (p.caption || ''); b.append(picture(p), s); return b;
   };
-
-  if ($('#teaser')) {
-    const chosen = PH.gallery.filter(p => p.home).slice(0, 3);
-    const pick = chosen.length ? chosen : PH.gallery.length ? items.slice(0, 3) : ['s-work', 's-pod', 's-ribbon'].map(a => DRAWN.find(d => d.art === a));
-    $('#teaser').append(...pick.map((p, i) => { const a = card(p, 'a', i); a.href = 'gallery.html' + '#' + p.cat; return a; }));
-  }
 
   if ($('#shots')) {
     const box = $('#shots'), dlg = $('#light');
@@ -225,7 +196,7 @@ if ($('#exam')) {
       $('#cap').textContent = `${list[at].caption || ''} (${at + 1} of ${list.length})`; };
     const render = cat => {
       list = cat === 'all' ? items : items.filter(p => p.cat === cat);
-      box.replaceChildren(...list.map((p, i) => { const b = card(p, 'button', i); b.onclick = () => { show(i); dlg.showModal(); }; return b; }));
+      box.replaceChildren(...list.map((p, i) => { const b = card(p, 'button'); b.onclick = () => { show(i); dlg.showModal(); }; return b; }));
       $('#note').hidden = !list.some(p => p.art);
       $$('#filters button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === cat));
     };

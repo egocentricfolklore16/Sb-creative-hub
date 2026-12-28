@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{title}}</title>
 <meta name="description" content="{{description}}">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#150b30">
 {{head}}<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"EducationalOrganization","name":"SB Creative Hub Ltd.","description":"Professional media and IT training institute","telephone":["+2348104170852","+2348145824216"],"address":{"@type":"PostalAddress","streetAddress":"Phase 6, Block 10 Area, beside RCCG Throne of Glory, RCCG Lotto Mission House","addressCountry":"NG"},"geo":{"@type":"GeoCoordinates","latitude":6.793741,"longitude":3.435793},"hasMap":"https://maps.app.goo.gl/7LVnufTxiTp5wtKM7"}
@@ -15,16 +15,33 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <symbol id="ic-arrow" viewBox="0 0 20 20"><path d="M4 10h12M11 5l5 5-5 5"/></symbol>
+  <symbol id="ic-back" viewBox="0 0 20 20"><path d="M16 10H4M9 5l-5 5 5 5"/></symbol>
+  <symbol id="ic-down" viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></symbol>
+  <symbol id="ic-search" viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.500"/><path d="m13 13 4 4"/></symbol>
+  <symbol id="ic-play" viewBox="0 0 20 20"><path d="M6 4v12l10-6z" fill="currentColor"/></symbol>
+  <symbol id="ic-pin" viewBox="0 0 20 20"><path d="M10 18s6-5.500 6-10a6 6 0 0 0-12 0c0 4.500 6 10 6 10z"/><circle cx="10" cy="8" r="2"/></symbol>
+  <symbol id="ic-phone" viewBox="0 0 20 20"><path d="M4 3h3l1.500 4-2 1.500a10 10 0 0 0 5 5l1.500-2 4 1.500v3a1.500 1.500 0 0 1-1.500 1.500A13.500 13.500 0 0 1 2.500 4.500 1.500 1.500 0 0 1 4 3z"/></symbol>
+</svg>
 {{drawings}}
-
-<header class="top">
+<div class="util"><div class="wrap">
+  <nav aria-label="Visitors"><a href="admissions.html">New students</a><a href="portal/index.html">Current students</a><a href="programmes.html#p-kids">Parents</a><a href="portal/index.html">Staff</a></nav>
+  <nav aria-label="Shortcuts"><a href="contact.html#map">Directions</a><a href="contact.html">Contact</a><a href="tel:+2348104170852">0810 417 0852</a></nav>
+</div></div>
+<header class="top"><div class="wrap">
   <a class="logo" href="index.html"><img src="assets/logo-dark.png" width="1128" height="423" alt="SB Creative Hub Ltd., home"></a>
   <nav class="links" aria-label="Main">{{nav}}</nav>
-  <a class="signin" href="portal/index.html">Portal</a>
-  <a class="btn small" href="contact.html">Enquire</a>
-  <button class="burger" popovertarget="menu" aria-label="Open menu"><i></i><i></i><i></i></button>
-</header>
-<nav class="menu" id="menu" popover aria-label="Menu"><button popovertarget="menu" popovertargetaction="hide">Close</button>{{menu}}</nav>
+  <button class="txtbtn" id="open-search">Search</button>
+  <a class="btn gold" href="contact.html">Enquire</a>
+  <button class="txtbtn burger" popovertarget="menu">Menu</button>
+</div></header>
+<nav class="menu" id="menu" popover aria-label="Menu"><div class="mtop"><strong>SB Creative Hub</strong><button class="txtbtn" popovertarget="menu" popovertargetaction="hide">Close</button></div>{{menu}}<a class="btn gold" href="contact.html">Send an enquiry</a></nav>
+<dialog class="search" id="search" aria-label="Search the site"><div class="wrap">
+  <div class="mtop"><strong>What are you looking for?</strong><button class="txtbtn" id="shut-search">Close</button></div>
+  <div class="finder"><label class="box"><svg class="ic" aria-hidden="true"><use href="#ic-search"/></svg><input type="search" placeholder="Try “video editing” or “fees”" aria-label="Search SB Creative Hub" autocomplete="off"></label>
+  <ul class="found"></ul><p class="status" role="status"></p></div>
+</div></dialog>
 
 <main id="main">
 {{body}}
@@ -32,25 +49,29 @@
 
 <footer>
   <div class="wrap">
-    <div class="place">
-      <img src="assets/logo-light.png" width="1128" height="423" alt="SB Creative Hub Ltd." loading="lazy">
-      <div class="map">
-        <iframe src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3961.8035582517477!2d3.4357930000000003!3d6.793740999999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zNsKwNDcnMzcuNSJOIDPCsDI2JzA4LjkiRQ!5e0!3m2!1sen!2sng!4v1798391459902!5m2!1sen!2sng" title="Map showing SB Creative Hub" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-        <a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=6.793741,3.435793" target="_blank" rel="noopener">Get directions</a>
-      </div>
+    <div class="next">
+      <div><p class="eyebrow">Admissions</p><h2>Ready to take your next step?</h2><p>Tell us what you want to learn and we will help you choose.</p></div>
+      <div class="acts"><a class="btn line" href="contact.html#map">Plan a visit</a><a class="btn line" href="admissions.html">How to register</a><a class="btn gold" href="contact.html">Enquire today</a></div>
     </div>
     <div class="cols">
-      <div>
-        <p><a href="https://maps.app.goo.gl/7LVnufTxiTp5wtKM7" target="_blank" rel="noopener">Phase 6, Block 10 Area, beside RCCG Throne of Glory, RCCG Lotto Mission House</a></p>
-        <p><a href="tel:+2348104170852">0810 417 0852</a> &nbsp; <a href="tel:+2348145824216">0814 582 4216</a></p>
-        <p>Find us as <strong>SB Creative Hub</strong> on X, Instagram, Facebook, Threads, WhatsApp and YouTube.</p>
+      <div class="who">
+        <img src="assets/logo-light.png" width="1128" height="423" alt="SB Creative Hub Ltd." loading="lazy">
+        <p class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#ic-pin"/></svg>Address</p>
+        <p>Phase 6, Block 10 Area, beside RCCG Throne of Glory, RCCG Lotto Mission House</p>
+        <p><a class="more gold" href="https://www.google.com/maps/dir/?api=1&amp;destination=6.793741,3.435793" target="_blank" rel="noopener">Get directions{{arrow}}</a></p>
+        <p class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#ic-phone"/></svg>Enquiries</p>
+        <p><a href="tel:+2348104170852">0810 417 0852</a><br><a href="tel:+2348145824216">0814 582 4216</a></p>
       </div>
-      <nav aria-label="Footer">{{menu}}</nav>
-      <p>SB Creative Hub Ltd.<br>RC 9258838<br><a href="privacy.html">Privacy notice</a></p>
+      <nav aria-label="The hub"><p class="eyebrow">The hub</p><a href="about.html">About us</a><a href="facilities.html">Facilities</a><a href="gallery.html">Gallery</a><a href="contact.html">Contact</a></nav>
+      <nav aria-label="Study"><p class="eyebrow">Study</p><a href="programmes.html">Programmes</a><a href="admissions.html">Admissions</a><a href="admissions.html#fees">Fees</a><a href="admissions.html#questions">Questions</a></nav>
+      <nav aria-label="Portals"><p class="eyebrow">Portals</p><a href="portal/index.html">Student portal</a><a href="portal/index.html">Staff portal</a><a href="cbt.html">CBT practice</a></nav>
+      <div><p class="eyebrow">Follow</p><p>Find us as <strong>SB Creative Hub</strong> on X, Instagram, Facebook, Threads, WhatsApp and YouTube.</p></div>
     </div>
+    <div class="base"><p>SB Creative Hub Ltd. RC 9258838</p><a href="privacy.html">Privacy notice</a></div>
   </div>
 </footer>
 <script src="js/photos.js"></script>
+<script src="js/search-data.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

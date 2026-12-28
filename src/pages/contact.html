@@ -1,17 +1,8 @@
-<!--{"title":"Contact | SB Creative Hub","description":"Phone numbers, address and enquiry form for SB Creative Hub."}-->
-<section class="visit">
-  <div class="wrap two">
-    <div class="where">
-      <h1>Come and see the hub</h1>
-      <address>Phase 6, Block 10 Area,<br>beside RCCG Throne of Glory,<br>RCCG Lotto Mission House</address>
-      <a class="maplink" href="https://maps.app.goo.gl/7LVnufTxiTp5wtKM7" target="_blank" rel="noopener">Find it on Google Maps</a>
-      <div class="phones">
-        <a href="tel:+2348104170852">0810 417 0852</a>
-        <a href="tel:+2348145824216">0814 582 4216</a>
-      </div>
-    </div>
-    <form id="enquire">
-      <h2>Send an enquiry</h2>
+<!--{"title":"Contact | SB Creative Hub","description":"Phone numbers, address and enquiry form for SB Creative Hub.","crumb":"Contact","eyebrow":"Talk to us","h1":"Come and see the hub","lede":"Send an enquiry on WhatsApp, call us, or visit. Call first so someone is ready to show you round.","photo":"photos/workspace-07.webp","pos":"50% 60%","side":"about"}-->
+<div class="pair">
+<section class="card" id="enquire-form">
+  <h2>Send an enquiry</h2>
+  <form id="enquire">
       <label for="f-name">Your name</label>
       <input id="f-name" name="name" autocomplete="name" required>
       <label for="f-prog">What are you interested in?</label>
@@ -21,9 +12,20 @@
         <option>Registration and free CBT training</option>
       </select>
       <label for="f-msg">Your question <span>(optional)</span></label>
-      <textarea id="f-msg" name="msg" rows="3"></textarea>
+      <textarea id="f-msg" name="msg" rows="4"></textarea>
       <button class="btn" type="submit">Continue on WhatsApp</button>
       <p class="hint">WhatsApp opens with your message ready to send.</p>
-    </form>
-  </div>
+  </form>
+</section>
+<section class="card call" id="call">
+  <h2>Call us</h2>
+  <p class="phones"><a href="tel:+2348104170852">0810 417 0852</a><a href="tel:+2348145824216">0814 582 4216</a></p>
+  <h3>Address</h3>
+  <address>Phase 6, Block 10 Area,<br>beside RCCG Throne of Glory,<br>RCCG Lotto Mission House</address>
+  <a class="more" href="https://maps.app.goo.gl/7LVnufTxiTp5wtKM7" target="_blank" rel="noopener">Find it on Google Maps{{arrow}}</a>
+</section>
+</div>
+<section class="card" id="map">
+  <h2>Map and directions</h2>
+  {{part:map}}
 </section>

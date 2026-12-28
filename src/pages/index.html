@@ -1,63 +1,124 @@
 <!--{"title":"SB Creative Hub | Media and IT training institute","description":"SB Creative Hub Ltd. is a professional media and IT training institute. Hands-on courses in IT, media and design, AI, digital marketing and broadcast, plus short courses for kids and teens."}-->
-<section class="hero" id="hero">
+<section class="hero">
   <div class="film" id="film" aria-hidden="true"><div class="shot on"><img src="assets/photos/hero-1.webp" alt="" style="object-position:50% 20%" fetchpriority="high"></div></div>
-  <div class="pitch">
-    <h1>Learn media and IT by doing the work.</h1>
-    <p>SB Creative Hub is a professional training institute. You learn hands-on, in a real studio and workspace, and leave with digital and creative skills you can use.</p>
-    <div class="acts">
-      <a class="btn sun" href="programmes.html">See the programmes</a>
-      <a class="btn line" href="tel:+2348104170852">Call 0810 417 0852</a>
+  <div class="wrap">
+    <p class="eyebrow dash">Training, media, innovation</p>
+    <h1><span>Learn media and IT by doing the work at</span> SB Creative Hub</h1>
+    <p>A professional training institute with a real studio and workspace. Leave with digital and creative skills you can use.</p>
+    <div class="acts"><a class="btn gold" href="programmes.html">See the programmes</a><a class="btn line" href="facilities.html">Tour the hub</a></div>
+  </div>
+  <button class="pause" id="pause">Pause background</button>
+</section>
+<aside class="announce" aria-label="Announcement"><div class="wrap"><p class="eyebrow">Good to know</p><p><a href="admissions.html#free">Registered students get free high-speed internet and CBT training at the hub</a></p></div></aside>
+
+<section class="quick soft">
+  <div class="wrap split">
+    <div><p class="eyebrow">Quick finder</p><h2>Find what you need</h2><p>Search courses, fees and portals, or narrow it down by who you are.</p></div>
+    <div class="finder" id="finder">
+      <div class="chips" role="group" aria-label="Who you are" hidden>
+        <button data-who="" aria-pressed="true">Everyone</button><button data-who="new" aria-pressed="false">New student</button><button data-who="student" aria-pressed="false">Current student</button><button data-who="parent" aria-pressed="false">Parent</button><button data-who="staff" aria-pressed="false">Staff</button>
+      </div>
+      <label class="box" hidden><svg class="ic" aria-hidden="true"><use href="#ic-search"/></svg><input type="search" placeholder="Search for a course or page" aria-label="Search courses, fees and pages" autocomplete="off"><kbd>/</kbd></label>
+      <p class="try" hidden>Try: <button>Excel</button><button>Graphic design</button><button>AI</button><button>Fees</button><button>Kids</button></p>
+      <ul class="found">{{finder}}</ul>
+      <p class="status" role="status"></p>
     </div>
   </div>
-  <svg class="wires" id="wires" aria-hidden="true"></svg>
-  <svg class="hubmark" id="hubmark" viewBox="0 0 90 96" aria-hidden="true"><path d="M5 14Q34 22 62 12 78-2 86 10q5 11-9 22Q50 58 34 82q-4 14-14 10-9-4-6-18 3-30-9-60Z" fill="var(--coral)"/></svg>
-  <div class="tiles" id="tiles">
-    <a class="tile" href="programmes.html#p-it" style="--c:var(--sky)"><svg aria-hidden="true"><use href="#i-it"/></svg>IT</a>
-    <a class="tile" href="programmes.html#p-media" style="--c:var(--rose)"><svg aria-hidden="true"><use href="#i-media"/></svg>Media</a>
-    <a class="tile" href="programmes.html#p-ai" style="--c:var(--violet);color:#fff"><svg aria-hidden="true"><use href="#i-ai"/></svg>AI</a>
-    <a class="tile" href="programmes.html#p-marketing" style="--c:var(--coral)"><svg aria-hidden="true"><use href="#i-mark"/></svg>Marketing</a>
-    <a class="tile" href="programmes.html#p-broadcast" style="--c:var(--leaf)"><svg aria-hidden="true"><use href="#i-cast"/></svg>Broadcast</a>
-    <a class="tile" href="programmes.html#p-kids" style="--c:#fff"><svg aria-hidden="true"><use href="#i-kids"/></svg>Kids</a>
-  </div>
-  <button class="pause" id="pause" aria-label="Pause background">
-    <svg viewBox="0 0 20 20" aria-hidden="true"><path class="pa" d="M4 3h4v14H4zM12 3h4v14h-4z"/><path class="pl" d="M5 2l12 8-12 8z"/></svg>
-  </button>
 </section>
 
-<section class="programmes">
-  <div class="intro wrap">
-    <h2>Six programmes, one hub</h2>
-    <p>Choose the area you want to work in. If you are not sure which one suits you, tell us what you'd like to be able to do and we'll point you to it.</p>
+<section class="focus">
+  <div class="wrap">
+    <div class="bar2"><h2>In focus</h2><a class="more" href="gallery.html">Open the gallery{{arrow}}</a></div>
+    {{focus}}
   </div>
-  {{panels}}
 </section>
 
-<section class="inside">
-  <div class="intro wrap">
-    <h2>See inside the hub</h2>
-    <p>A workspace, a podcast studio, and rooms for training and meetings. <a href="facilities.html">Tour the facilities</a> or <a href="gallery.html">open the gallery</a>.</p>
+<section class="mission">
+  <img src="assets/photos/workspace-06.webp" alt="" loading="lazy">
+  <div class="wrap split">
+    <p class="eyebrow">What we do</p>
+    <div>
+      <h2>Industry-ready training and <mark>hands-on learning</mark>, so people leave with digital and creative skills that stay useful.</h2>
+      <ul><li>Workspace</li><li>Podcast studio</li><li>Conference rooms</li><li>Training rooms</li><li>High-speed internet</li></ul>
+      <a class="more gold" href="about.html">More about the hub{{arrow}}</a>
+    </div>
   </div>
-  <div class="shots wrap" id="teaser"></div>
+</section>
+
+<section class="three">
+  <div class="wrap">
+    <div class="intro"><h2>Three things we are built around</h2><p>Every programme mixes practical training, real media work and the tools that are changing both.</p></div>
+    <div class="pillars">
+      <article><img src="assets/photos/opening-10.webp" alt="" loading="lazy" style="object-position:62% 30%"><div><p class="eyebrow">Learn</p><h3>Training</h3><div class="ex"><p>Courses in IT, design, AI, digital marketing and broadcast, taught by practice more than by lecture.</p><a class="more gold" href="programmes.html">Explore the programmes{{arrow}}</a></div></div></article>
+      <article><img src="assets/photos/workspace-04.webp" alt="" loading="lazy" style="object-position:42% 30%"><div><p class="eyebrow">Create</p><h3>Media</h3><div class="ex"><p>The podcast studio is part of the building, so media students record in a real one.</p><a class="more gold" href="facilities.html">See the studio{{arrow}}</a></div></div></article>
+      <article><img src="assets/photos/workspace-learning.webp" alt="" loading="lazy" style="object-position:50% 45%"><div><p class="eyebrow">Discover</p><h3>Innovation</h3><div class="ex"><p>We teach the new tools, AI included, and how to judge when they help.</p><a class="more gold" href="programmes.html#p-ai">Explore AI courses{{arrow}}</a></div></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="spot">
+  <div class="wrap">
+    <figure><img src="assets/photos/opening-07.webp" alt="Five members of the hub team standing behind two open laptops" loading="lazy" width="1080" height="720"><figcaption>Around the laptops at the hub</figcaption></figure>
+    <div><p class="eyebrow">Spotlight</p><h2>New to computers? Start here</h2>
+      <p class="sub">The starter package</p>
+      <p>Computer appreciation and digital literacy, with Microsoft Word, Excel and PowerPoint. Made for your first steps on a computer.</p>
+      {{starterFacts}}
+      <div class="acts"><a class="btn" href="contact.html?about=Starter%20package">Ask about this course</a><a class="more" href="programmes.html#p-it">See all IT courses{{arrow}}</a></div></div>
+  </div>
+</section>
+
+<section class="colleges">
+  <div class="wrap split">
+    <div class="stick"><p class="eyebrow">Six programmes</p><h2>Programmes</h2><p>Choose the area you want to work in. If you are not sure which one suits you, <a href="contact.html">ask us</a> and we will point you to it.</p>
+      <div class="pcards" id="pcards">{{preview}}</div></div>
+    <ol id="proglist">{{proglist}}</ol>
+  </div>
+</section>
+
+<section class="join">
+  <div class="wrap">
+    <div><p class="eyebrow">Admissions</p><h2>Join a course in four steps.</h2><p>Registering a child? You can do all of this for them.</p>
+      <div class="acts"><a class="btn gold" href="contact.html">Send an enquiry</a><a class="btn line" href="tel:+2348104170852">Call 0810 417 0852</a></div></div>
+    <div><p class="eyebrow">How to register</p>
+      <ol><li>Send an enquiry or call, and tell us what you want to learn.</li><li>We help you pick the course and confirm its fee and start date.</li><li>Visit the hub, look around and complete your registration.</li><li>Come in on your first day and begin with practical work.</li></ol>
+      <a class="more gold" href="admissions.html#fees">Fees and start dates{{arrow}}</a></div>
+  </div>
 </section>
 
 <section class="cbt">
-  <div class="wrap two">
-    <div>
-      <h2>Registered students get free internet and CBT training</h2>
-      <p>Sitting a computer-based test? Practise on a real screen until the format feels ordinary. It costs nothing extra once you are registered.</p>
-      <a class="btn" href="cbt.html">Try the practice test</a>
-    </div>
-    {{part:exam}}
+  <div class="wrap">
+    <div class="bar2"><h2>Practice test</h2><a class="more" href="cbt.html">Take the longer test{{arrow}}</a></div>
+    <div class="split even"><div><p class="eyebrow">Computer-based tests</p><h3>Practise on a real screen until the format feels ordinary</h3><p>Sitting a CBT exam? Try three questions here. Once you are registered, CBT training and internet at the hub cost nothing extra.</p></div>
+    {{part:exam}}</div>
   </div>
 </section>
 
-<section class="visit meet">
-  <div class="wrap two mid">
-    <img class="guide" src="assets/student.webp" width="1000" height="1396" alt="" loading="lazy">
-    <div>
-      <h2>Come and see it for yourself</h2>
-      <address>Phase 6, Block 10 Area,<br>beside RCCG Throne of Glory,<br>RCCG Lotto Mission House</address>
-      <div class="acts"><a class="btn" href="contact.html">Contact and directions</a></div>
+<section class="life soft">
+  <div class="wrap split" id="life">
+    <div><p class="eyebrow">Life at the hub</p><h2>Everything you need is in the building</h2><p>Choose a space to see more.</p>
+      <ol>
+        <li class="on"><button aria-expanded="true">Workspace</button><p>Desks and computers for practice, projects and coursework.</p></li>
+        <li><button aria-expanded="false">Podcast studio</button><p>Record voices and interviews with microphones in a dedicated room.</p></li>
+        <li><button aria-expanded="false">Training room</button><p>Taught sessions with a screen at the front and a seat at a desk.</p></li>
+        <li><button aria-expanded="false">A place to sit</button><p>A comfortable corner for a break between sessions.</p></li>
+      </ol></div>
+    <div class="frames">
+      <img class="on" src="assets/photos/workspace-02.webp" alt="Black desks with dividers and white chairs in the workspace" loading="lazy">
+      <img src="assets/photos/workspace-06.webp" alt="Two cream armchairs with microphones on a small table" loading="lazy">
+      <img src="assets/photos/opening-11.webp" alt="A speaker in front of the whiteboard in the training room" loading="lazy">
+      <img src="assets/photos/workspace-07.webp" alt="An orange armchair beside a plant and a lit wooden wall panel" loading="lazy">
+      <div class="cap"><a class="more" href="facilities.html">Tour the facilities{{arrow}}</a><span><button aria-label="Previous space"><svg class="ic" aria-hidden="true"><use href="#ic-back"/></svg></button><button aria-label="Next space">{{arrow}}</button></span></div>
     </div>
+  </div>
+</section>
+
+<section class="numbers">
+  <div class="wrap"><div class="intro"><h2>The hub by the numbers</h2><p>Counted from our current course list. Fees are per course.</p></div><dl>{{figures}}</dl></div>
+</section>
+
+<section class="find">
+  <div class="wrap split even">
+    <div><p class="eyebrow">Visit us</p><h2>Come and see it for yourself</h2><address>Phase 6, Block 10 Area,<br>beside RCCG Throne of Glory,<br>RCCG Lotto Mission House</address><div class="acts"><a class="btn" href="contact.html">Contact us</a><a class="more" href="tel:+2348104170852">Call before you come{{arrow}}</a></div></div>
+    {{part:map}}
   </div>
 </section>

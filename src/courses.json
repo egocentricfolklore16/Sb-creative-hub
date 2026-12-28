@@ -1,6 +1,6 @@
 [
   {
-    "id": "p-it", "name": "IT & Technology", "short": "IT & Technology", "tile": "IT", "colour": "var(--sky)", "drawing": "it", "icon": "it", "starts": "",
+    "id": "p-it", "photo": "opening-07.webp", "pos": "50% 40%", "name": "IT & Technology", "short": "IT & Technology", "starts": "",
     "about": "From your first steps on a computer to building websites and apps, fixing PCs and setting up networks.",
     "fits": ["you want to be comfortable and quick on a computer", "your work or business is moving onto computers", "you want to build websites or apps, or look after the machines"],
     "ask": "Ask about IT courses",
@@ -16,7 +16,7 @@
     ]
   },
   {
-    "id": "p-media", "name": "Media, Design & Creative", "short": "Media, Design & Creative", "tile": "Media", "colour": "var(--rose)", "drawing": "media", "icon": "media", "starts": "",
+    "id": "p-media", "photo": "workspace-03.webp", "pos": "50% 25%", "name": "Media, Design & Creative", "short": "Media, Design & Creative", "starts": "",
     "about": "Design it, film it, edit it, publish it. There is a podcast studio on site to practise in.",
     "fits": ["you have ideas and want the skills to finish them", "you want to make graphics, audio or video for others", "you learn best with the equipment in your hands"],
     "ask": "Ask about media courses",
@@ -34,7 +34,7 @@
     ]
   },
   {
-    "id": "p-ai", "name": "AI & Future Tech", "short": "AI & Future Tech", "tile": "AI", "colour": "var(--violet)", "dark": true, "drawing": "ai", "icon": "ai", "starts": "",
+    "id": "p-ai", "photo": "opening-10.webp", "pos": "40% 25%", "name": "AI & Future Tech", "short": "AI & Future Tech", "starts": "",
     "about": "Use AI to write, design, animate, make videos and music, build chatbots and get through office work faster.",
     "fits": ["you keep hearing about AI and want to use it properly", "you want to save time on everyday work", "you don't write code and don't want that to stop you"],
     "ask": "Ask about AI courses",
@@ -52,7 +52,7 @@
     ]
   },
   {
-    "id": "p-marketing", "name": "Digital Marketing & Online Business", "short": "Digital Marketing", "tile": "Marketing", "colour": "var(--coral)", "drawing": "marketing", "icon": "mark", "starts": "",
+    "id": "p-marketing", "photo": "opening-06.webp", "pos": "50% 25%", "name": "Digital Marketing & Online Business", "short": "Digital Marketing", "starts": "",
     "about": "Reach the right people on social media, YouTube, search, email and WhatsApp, and turn that attention into sales.",
     "fits": ["you run a business and need customers to find you", "you want to manage pages or adverts for other people", "you already post online and want better results"],
     "ask": "Ask about marketing courses",
@@ -70,7 +70,7 @@
     ]
   },
   {
-    "id": "p-broadcast", "name": "Media & Broadcast", "short": "Media & Broadcast", "tile": "Broadcast", "colour": "var(--leaf)", "drawing": "broadcast", "icon": "cast", "starts": "",
+    "id": "p-broadcast", "photo": "workspace-01.webp", "pos": "50% 50%", "name": "Media & Broadcast", "short": "Media & Broadcast", "starts": "",
     "about": "Plan, film and stream programmes for TV, church and events.",
     "fits": ["your church streams its services, or wants to start", "you want to work behind the camera on TV or at events", "you have an idea for a programme and want to script and produce it"],
     "ask": "Ask about broadcast courses",
@@ -85,7 +85,7 @@
     ]
   },
   {
-    "id": "p-kids", "name": "Short courses for Kids & Teens", "short": "Kids & Teens", "tile": "Kids", "colour": "var(--sun)", "drawing": "kids", "icon": "kids", "starts": "",
+    "id": "p-kids", "photo": "workspace-05.webp", "pos": "50% 60%", "name": "Short courses for Kids & Teens", "short": "Kids & Teens", "starts": "",
     "about": "Short courses that give younger learners a friendly start with coding, computers and creative tools.",
     "fits": ["your child is curious about how things work", "you want screen time to turn into a skill", "your school wants computer lessons for its pupils"],
     "ask": "Ask about kids' courses",

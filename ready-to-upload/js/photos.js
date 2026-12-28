@@ -3,7 +3,9 @@
    2. Add a line below, copying the pattern of the others.
 
    hero:     pos says which part to keep in view when the screen is cropped: across, then down.
-   gallery:  cat must be 'opening' or 'workspace'.  home: true also shows it on the home page (use 3).
+   gallery:  cat must be 'opening' or 'workspace'.  home: true also shows it under "In focus" on the home page (use 5).
+             The first of those is the large one; text is the sentence beside it.
+             After changing these, run  node build.js
              For a video, give the .mp4 as video and a still picture as src. */
 
 window.PHOTOS = {
@@ -15,15 +17,16 @@ window.PHOTOS = {
     { src: 'assets/photos/hero-5.webp', pos: '40% 60%' },
   ],
   gallery: [
-    { src: 'assets/photos/opening-01.webp', cat: 'opening', caption: 'Opening day at the hub', home: true },
+    { src: 'assets/photos/opening-01.webp', cat: 'opening', caption: 'Opening day at the hub', home: true,
+      text: 'The team and guests cut the ribbon, heard a few words and looked round the rooms. See the day in pictures.' },
     { src: 'assets/photos/workspace-01.webp', cat: 'workspace', caption: 'In the podcast studio', home: true },
     { src: 'assets/photos/opening-02.webp', cat: 'opening', caption: 'The ribbon on the door' },
-    { src: 'assets/photos/opening-03.webp', cat: 'opening', caption: 'Cutting the ribbon' },
+    { src: 'assets/photos/opening-03.webp', cat: 'opening', caption: 'Cutting the ribbon', home: true },
     { src: 'assets/photos/workspace-02.webp', cat: 'workspace', caption: 'The workspace', home: true },
     { src: 'assets/photos/workspace-03.webp', cat: 'workspace', caption: 'On the microphone' },
     { src: 'assets/photos/opening-04.webp', cat: 'opening', caption: 'At the door' },
     { src: 'assets/photos/opening-05.webp', cat: 'opening', caption: 'Gathering outside' },
-    { src: 'assets/photos/workspace-tour.webp', video: 'assets/photos/workspace-tour.mp4', cat: 'workspace', caption: 'A look around' },
+    { src: 'assets/photos/workspace-tour.webp', video: 'assets/photos/workspace-tour.mp4', cat: 'workspace', caption: 'A look around', home: true },
     { src: 'assets/photos/opening-06.webp', cat: 'opening', caption: 'All smiles inside' },
     { src: 'assets/photos/opening-07.webp', cat: 'opening', caption: 'Around the laptops' },
     { src: 'assets/photos/workspace-04.webp', cat: 'workspace', caption: 'Recording a conversation' },
