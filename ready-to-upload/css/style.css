@@ -87,7 +87,9 @@ summary{list-style:none}summary::-webkit-details-marker{display:none}
 
 /* ---- finder ---- */
 .quick,.focus,.three,.spot,.colleges,.cbt,.life,.numbers,.find{padding-block:var(--gap)}
-.quick{padding-block:clamp(56px,6vw,84px);border-bottom:1px solid var(--line)}
+.quick{--pad:clamp(56px,6vw,84px);padding-block:var(--pad);border-bottom:1px solid var(--line)}
+.quick .split>div:first-child{align-self:stretch;display:flex;flex-direction:column}.seek{display:block;width:100%;max-width:400px;margin:auto 0 calc(-1*var(--pad));padding-top:24px}
+@media(max-width:860px){.seek{display:none}} /* on phones there is no gap to fill, and the search box should stay close */
 .split{display:grid;grid-template-columns:.52fr 1fr;gap:36px clamp(40px,5vw,72px);align-items:start}.split.even{grid-template-columns:1fr 1.15fr}
 .split>div:not(.exam)>p:not(.eyebrow){margin-top:14px;color:var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}

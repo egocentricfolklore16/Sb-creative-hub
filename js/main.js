@@ -269,12 +269,21 @@ if ($('#exam')) {
   show();
 }
 
-// ---- Home page film: click the cover picture to play ----
+// ---- Home page film: plays by itself, muted and looping, while it is on screen ----
 {
   const v = $('.reel video'), b = $('.reel .play');
   if (v && b) {
-    b.hidden = false; v.controls = false; // the usual controls come back once it plays
-    b.onclick = () => { b.hidden = true; v.controls = true; v.focus(); v.play().catch(() => {}); };
+    let stopped = false, seen = false; // stopped: the visitor pressed pause, so leave it paused
+    const ask = on => { b.hidden = !on; v.controls = !on; }; // the big play button, for when it may not start by itself
+    b.onclick = () => { stopped = false; ask(false); v.focus(); v.play().catch(() => {}); };
+    v.addEventListener('pause', () => { if (seen) stopped = true; });
+    v.addEventListener('play', () => { stopped = false; });
+    if (calm.matches) ask(true);
+    new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting;
+      if (!seen) v.pause();
+      else if (!stopped && b.hidden) v.play().catch(err => { if (err.name === 'NotAllowedError') ask(true); });
+    }, { threshold: .25 }).observe(v);
   }
 }
 
