@@ -33,6 +33,7 @@ begin
     public.payments, public.charges, public.scores, public.assessments, public.submission_marks, public.submissions, public.assignments, public.materials,
     public.attendance, public.class_sessions, public.class_teachers, public.enrolments, public.announcements, public.calendar_events,
     public.classes, public.courses, public.guardians, public.students, private.receipt_counters, private.student_counters;
+  if to_regclass('public.bookings') is not null then truncate public.bookings; end if;
   delete from public.user_roles where profile_id = any(test_ids);
   delete from public.profile_private where profile_id = any(test_ids);
   truncate public.activity_log restart identity;

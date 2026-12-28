@@ -1,0 +1,20 @@
+[
+  { "id": "podcast-studio", "group": "space", "name": "Podcast studio", "tile": "Studio", "icon": "mic", "photo": "workspace-06.webp", "pos": "50% 65%", "price": "",
+    "about": "Record your podcast, interview or conversation with microphones in a room made for it.", "words": "record recording microphone audio interview" },
+  { "id": "workspace", "group": "space", "name": "Workspace", "tile": "Workspace", "icon": "desk", "photo": "workspace-02.webp", "pos": "50% 70%", "price": "",
+    "about": "Work from a desk of your own in our equipped workspace, with high-speed internet.", "words": "desk office internet wifi cowork laptop" },
+  { "id": "youtube-automation", "group": "job", "name": "YouTube automation", "tile": "YouTube", "icon": "cast", "colour": "var(--coral)", "price": "",
+    "about": "We run the channel work for you, with your face on camera or as a faceless channel.", "words": "face faceless channel video" },
+  { "id": "youtube-growth", "group": "job", "name": "YouTube monetization and subscriber campaigns", "tile": "YouTube growth", "icon": "chart", "colour": "var(--sun)", "price": "",
+    "about": "Help to grow your subscribers and work towards monetization.", "words": "monetisation subscribers channel growth" },
+  { "id": "social-media", "group": "job", "name": "Social media management", "tile": "Social media", "icon": "mark", "colour": "var(--sky)", "price": "",
+    "about": "We look after your pages and posts, so you can look after the business.", "words": "facebook instagram tiktok posts pages" },
+  { "id": "editing", "group": "job", "name": "Video and audio editing", "tile": "Editing", "icon": "media", "colour": "var(--rose)", "price": "",
+    "about": "Send us your footage or sound. We edit, animate, add voice-over and finish it.", "words": "video sound animation voice-over" },
+  { "id": "design", "group": "job", "name": "Design and branding", "tile": "Design", "icon": "pen", "colour": "var(--leaf)", "price": "",
+    "about": "Logos, flyers, brand design and motion graphics.", "words": "graphic logo flyer brand" },
+  { "id": "websites", "group": "job", "name": "Websites and digital", "tile": "Websites", "icon": "it", "colour": "var(--violet)", "dark": true, "price": "",
+    "about": "Websites, apps, online adverts and PC repair.", "words": "website app adverts ads computer repair" },
+  { "id": "computers", "group": "job", "name": "Computer sales", "tile": "Computers", "icon": "pc", "colour": "var(--sky)", "price": "",
+    "about": "Tell us what you need the system for and your budget, and we will tell you what we can offer.", "words": "buy laptop desktop systems pc sale" }
+]

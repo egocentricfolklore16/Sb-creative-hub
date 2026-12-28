@@ -168,3 +168,7 @@ label[hidden]{display:none}
 
 /* second code */
 .sign .qr{background:#fff;padding:12px;border:2px solid var(--line);margin:18px 0}.sign .how{padding-left:22px;margin-top:14px}.sign .how li{margin-bottom:8px}.sign details p{margin-top:8px}.sign .code{overflow-wrap:anywhere}
+
+/* the office menu has many entries: keep it on one line, and let it scroll if it must */
+@media(min-width:821px){header .wrap{flex-wrap:nowrap;gap:20px}header nav{gap:14px}header .out{flex:none}}
+@media(min-width:821px) and (max-width:1240px){header nav{font-size:15px;gap:12px}header img{width:120px}}

@@ -89,10 +89,11 @@ pages.person = async me => {
 };
 // Every table, with the columns that put it in a fixed order.
 const TABLES = { profiles: 'id', profile_private: 'profile_id', user_roles: 'profile_id,role', students: 'profile_id', guardians: 'id', programmes: 'id', courses: 'id', classes: 'id', class_teachers: 'class_id,teacher_id', enrolments: 'id', class_sessions: 'id', attendance: 'session_id,student_id', announcements: 'id', calendar_events: 'id',
-  materials: 'id', assignments: 'id', submissions: 'id', submission_marks: 'submission_id', assessments: 'id', scores: 'assessment_id,student_id', charges: 'id', payments: 'id', cbt_questions: 'id', cbt_tests: 'id', cbt_test_questions: 'test_id,question_id', cbt_attempts: 'id', cbt_answers: 'attempt_id,question_id', activity_log: 'id' };
+  materials: 'id', assignments: 'id', submissions: 'id', submission_marks: 'submission_id', assessments: 'id', scores: 'assessment_id,student_id', charges: 'id', payments: 'id', cbt_questions: 'id', cbt_tests: 'id', cbt_test_questions: 'test_id,question_id', cbt_attempts: 'id', cbt_answers: 'attempt_id,question_id', activity_log: 'id', bookings: 'id' };
 async function allRecords() {
   const tables = {};
-  const todo = Object.entries(TABLES);
+  const missing = (await db.from('bookings').select('id').limit(1)).error?.code === 'PGRST205'; // stage8_bookings.sql has not been run yet
+  const todo = Object.entries(TABLES).filter(([t]) => !(missing && t === 'bookings'));
   while (todo.length) await Promise.all(todo.splice(0, 7).map(async ([t, keys]) => { tables[t] = await every(() => keys.split(',').reduce((q, k) => q.order(k), db.from(t).select('*'))); }));
   return { made_at: new Date().toISOString(), note: 'All portal records. Uploaded files and passwords are not included.', tables };
 }

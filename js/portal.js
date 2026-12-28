@@ -120,7 +120,7 @@ addEventListener('pageshow', e => { if (e.persisted) { document.body.replaceChil
 const NAV = {
   student: [['student', 'Home', 'student/'], ['work', 'Assignments', 'assignments.html'], ['myresults', 'Results', 'results.html'], ['mycbt', 'CBT', 'cbt.html'], ['timetable', 'Timetable', 'timetable.html'], ['myfees', 'Fees', 'fees.html'], ['calendar', 'Calendar', 'calendar.html']],
   teacher: [['teacher', 'Home', 'teacher/'], ['marking', 'Marking', 'marking.html'], ['tests', 'CBT', 'tests.html'], ['timetable', 'Timetable', 'timetable.html'], ['calendar', 'Calendar', 'calendar.html']],
-  admin: [['admin', 'Home', 'admin/'], ['people', 'People', 'admin/people.html'], ['classes', 'Classes', 'admin/classes.html'], ['courses', 'Courses', 'admin/courses.html'], ['tests', 'CBT', 'tests.html'], ['fees', 'Fees', 'admin/fees.html'], ['announcements', 'Announcements', 'admin/announcements.html'], ['calendar', 'Calendar', 'calendar.html'], ['activity', 'Activity', 'admin/activity.html']],
+  admin: [['admin', 'Home', 'admin/'], ['bookings', 'Bookings', 'admin/bookings.html'], ['people', 'People', 'admin/people.html'], ['classes', 'Classes', 'admin/classes.html'], ['courses', 'Courses', 'admin/courses.html'], ['tests', 'CBT', 'tests.html'], ['fees', 'Fees', 'admin/fees.html'], ['announcements', 'Announcements', 'admin/announcements.html'], ['calendar', 'Calendar', 'calendar.html'], ['activity', 'Activity', 'admin/activity.html']],
 };
 const COLOR = { student: 'var(--sky)', teacher: 'var(--rose)', admin: 'var(--sun)' };
 
@@ -269,6 +269,7 @@ function describe(x, names) {
     class_sessions: () => (x.action === 'delete' ? 'Deleted a session of ' : x.after.cancelled ? 'Cancelled a session of ' : 'Changed a session of ') + cls(),
     announcements: () => ({ insert: 'Posted', update: 'Changed', delete: 'Deleted' }[x.action]) + ' an announcement' + (v.title ? `: ${v.title}` : ''),
     calendar_events: () => ({ insert: 'Added', update: 'Changed', delete: 'Deleted' }[x.action]) + ' a calendar date' + (v.title ? `: ${v.title}` : ''),
+    bookings: () => x.after.status ? `Changed a booking from ${x.before.status} to ${x.after.status}` : 'Changed the note on a booking',
     classes: () => x.action === 'insert' ? `Created class ${cls(v.id)}` : `Changed class ${cls(x.subject_id)}`,
     courses: () => x.action === 'insert' ? `Added course ${v.title}` : `Changed course ${names[x.subject_id] || ''}`,
     programmes: () => x.action === 'insert' ? `Added programme ${v.name}` : `Changed programme ${names[x.subject_id] || ''}` };

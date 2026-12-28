@@ -1,0 +1,15 @@
+<form id="booking">
+      <label for="b-service">What would you like to book?</label>
+      <select id="b-service" name="service" required>{{serviceOptions}}</select>
+      <div class="row"><div><label for="b-date">Date <span data-if="job">(if you have one)</span></label><input id="b-date" name="date" type="date"></div>
+        <div data-if="space"><label for="b-time">Start time</label><input id="b-time" name="time" type="time"></div>
+        <div data-if="space"><label for="b-hours">Hours</label><input id="b-hours" name="hours" type="number" min="1" max="12" value="1" inputmode="numeric"></div></div>
+      <div class="row"><div><label for="b-name">Your name</label><input id="b-name" name="name" autocomplete="name" minlength="2" maxlength="120" required></div>
+        <div><label for="b-phone">Phone or WhatsApp number</label><input id="b-phone" name="phone" type="tel" autocomplete="tel" pattern="[0-9+\(\) \-]{7,20}" title="Digits only, for example 0803 000 0000" required></div></div>
+      <label for="b-more">Tell us more <span>(optional)</span></label>
+      <textarea id="b-more" name="details" rows="4" maxlength="1500"></textarea>
+      <button class="btn" type="submit">Send request on WhatsApp</button>
+      <p class="hint">We save your request, and WhatsApp opens with it ready to send. <a href="privacy.html">How we use your details</a></p>
+    </form>
+    <div class="sent" id="sent" tabindex="-1" hidden><h3>One last step: press send in WhatsApp</h3><p id="sent-note" role="status"></p><p>Your reference is <strong id="sent-ref"></strong>.</p>
+      <div class="acts"><a class="btn" id="sent-wa" target="_blank" rel="noopener">Open WhatsApp again</a><button class="btn white" type="button" id="again">Book something else</button></div></div>

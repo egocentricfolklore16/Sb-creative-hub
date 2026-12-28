@@ -31,7 +31,7 @@ if ($('#film')) {
   play();
 }
 
-// ---- Hero: programme tiles wired to the hub ----
+// ---- Hero: tiles wired to the hub ----
 if ($('#tiles')) {
   const hero = $('#hero'), mark = $('#hubmark'), svg = $('#wires');
   const colours = ['var(--sky)', 'var(--rose)', 'var(--violet)', 'var(--coral)', 'var(--leaf)', '#fff'];
@@ -233,6 +233,48 @@ $('#enquire')?.addEventListener('submit', e => {
   const text = `Hello SB Creative Hub, my name is ${f.get('name').trim()}. I'd like to ask about: ${f.get('prog')}.${msg ? '\n\n' + msg : ''}`;
   window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
 });
+
+// ---- Booking form: saves the request in the portal and opens WhatsApp with it written out ----
+if ($('#booking')) {
+  const form = $('#booking'), pick = $('#b-service'), API = 'https://ucahgvjnblbnykimaxet.supabase.co', KEY = 'sb_publishable_DCRv8FWTjp4QdxQTs7tD6w_o4LZpzxp'; // the public key: it can add a booking but not read any
+  const lagos = (d = new Date()) => d.toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });
+  const sync = () => {
+    const space = pick.selectedOptions[0].dataset.group === 'space';
+    $$('[data-if]', form).forEach(x => x.hidden = (x.dataset.if === 'space') !== space);
+    form.date.required = form.time.required = form.hours.required = space;
+    form.hours.disabled = form.time.disabled = !space;
+  };
+  const choose = id => { if ([...pick.options].some(o => o.value === id)) pick.value = id; sync(); };
+  const reopen = () => { $('#sent').hidden = true; form.hidden = false; };
+  form.date.min = lagos(); form.date.max = lagos(new Date(Date.now() + 364 * 864e5));
+  choose(new URLSearchParams(location.search).get('service') || '');
+  pick.addEventListener('change', sync);
+  addEventListener('pageshow', sync); // the browser may put back an earlier choice
+  // a service card on this page only needs to fill in the form
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href*="services.html?service="]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); reopen(); choose(new URL(a.href).searchParams.get('service')); $('#menu').hidePopover?.(); $('#book').scrollIntoView(); (form.date.required ? form.date : $('#b-name')).focus({ preventScroll: true });
+  });
+  $('#again').onclick = () => { form.reset(); reopen(); sync(); pick.focus(); };
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(form)), space = form.date.required, service = pick.selectedOptions[0].textContent, name = f.name.trim(), details = f.details.trim();
+    $('#b-name').oninput = () => $('#b-name').setCustomValidity('');
+    if (name.length < 2) { $('#b-name').setCustomValidity('Type your name.'); $('#b-name').reportValidity(); return; }
+    const ref = 'SB-' + [...crypto.getRandomValues(new Uint8Array(6))].map(n => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[n % 31]).join('');
+    const day = f.date && new Date(f.date + 'T12:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const text = [`Hello SB Creative Hub, I'd like to book: ${service}.`, day && `Date: ${day}`, space && `Time: ${f.time}, for ${f.hours} hour${f.hours === '1' ? '' : 's'}`, `Name: ${name}`, `Phone: ${f.phone.trim()}`, details && `Details: ${details}`, `Reference: ${ref}`].filter(Boolean).join('\n');
+    const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+    // Start saving first, then open WhatsApp straight away: a browser blocks windows that open later.
+    const saving = fetch(API + '/rest/v1/bookings', { method: 'POST', keepalive: true, headers: { apikey: KEY, 'content-type': 'application/json', prefer: 'return=minimal' },
+      body: JSON.stringify({ ref, service, on_date: f.date || null, start_time: space ? f.time : null, hours: space ? +f.hours : null, name, phone: f.phone.trim(), details: details || null }) }).then(r => r.ok, () => false);
+    window.open(url, '_blank', 'noopener');
+    $('#sent-wa').href = url; $('#sent-ref').textContent = ref; $('#sent-note').textContent = 'Saving your request...';
+    form.hidden = true; $('#sent').hidden = false; $('#sent').focus({ preventScroll: true }); $('#sent').scrollIntoView({ block: 'center' });
+    $('#sent-note').textContent = await saving ? 'Our office has your request. Send the WhatsApp message too, so we can reply to you there. Nothing is booked until we confirm.'
+      : 'We only receive your request when you press send in WhatsApp. If WhatsApp did not open, use the button below or call 0810 417 0852.';
+  });
+}
 
 // ---- Practice test ----
 if ($('#exam')) {

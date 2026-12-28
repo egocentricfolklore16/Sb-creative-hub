@@ -12,9 +12,10 @@ Nothing is online yet. Follow these steps in order. Each one says who does it.
 - [ ] **Two admins.** Full names and email addresses of the two people who will run the portal. Two, so you are never locked out.
 - [ ] **Real courses.** Name, length and usual fee of each one, and whether you charge for registration.
 - [ ] **Fees for the website.** Most course lengths and fees are in [src/courses.json](src/courses.json). Still needed: the lengths of Web Development and AI Graphic Design & Branding, lengths and fees for the Media & Broadcast and Kids & Teens courses, and the next start dates. Anything you leave out keeps saying "Ask us".
+- [ ] **Service prices.** Prices, opening hours and the shortest booking for the studio and workspace. Prices go in [src/services.json](src/services.json). Until then the site says that you confirm the price.
 - [ ] **WhatsApp number.** Website enquiries go to 0810 417 0852. Confirm it is on WhatsApp.
 - [ ] **Photos.** Confirm that the people in the website photos agreed to appear. For children, a parent or guardian must agree.
-- [ ] **Privacy notice.** Give the page [src/pages/privacy.html](src/pages/privacy.html) to a lawyer. Ask them to check how long you keep records, storing data in Ireland, children's consent, and whether you must register with the Nigeria Data Protection Commission.
+- [ ] **Privacy notice.** Give the page [src/pages/privacy.html](src/pages/privacy.html) to a lawyer. Ask them to check the new part about bookings, how long you keep records, storing data in Ireland, children's consent, and whether you must register with the Nigeria Data Protection Commission.
 
 ## 2. Set up your accounts (you)
 
@@ -27,6 +28,11 @@ Nothing is online yet. Follow these steps in order. Each one says who does it.
 - [ ] **Turn off public sign-up.** Authentication, then Sign In / Providers: turn off **Allow new users to sign up**.
 - [ ] **Move to the Pro plan** before real students join. It was from $25 a month when I checked on 25 December 2026. The Free plan pauses after a week without use and has no automatic backups.
 - [ ] **On Pro, turn on leaked password protection.** Authentication, then the password settings.
+
+### Switch on saved bookings
+
+- [ ] In Supabase, open the portal's project, then **SQL Editor**. Paste everything in [stage8_bookings.sql](supabase/migrations/stage8_bookings.sql) and press **Run**, once. It adds one new table and changes no existing records. Until this is done, bookings reach you on WhatsApp only.
+- [ ] Send a test booking from the website, then find it in the portal under **Bookings**.
 
 ### Email sending
 
