@@ -34,7 +34,7 @@ function resetPage() {
     if (!EMAIL_RESET) return signIn();
     signShell(html`<h1>Forgotten your password?</h1><p>Type the email address you sign in with. We will send you a link to choose a new password.</p>
       <form><label>Email <input name="email" type="email" autocomplete="username" required></label><p class="msg" role="alert"></p><button class="btn">Send the link</button></form>
-      <p>If you sign in with a student ID, ask the office for a new password on <a href="tel:+2348104170852">0810 417 0852</a>.</p><p><a href="${P}">Back to sign in</a></p>`);
+      <p>If you sign in with a student ID, ask the office for a new password on <a href="tel:+2348145824216">0814 582 4216</a>.</p><p><a href="${P}">Back to sign in</a></p>`);
     return onSubmit($('form'), async (f, form) => {
       const { error } = await db.auth.resetPasswordForEmail(f.email.trim(), { redirectTo: P + 'reset.html' });
       if (error) throw new Error(error.status === 429 ? 'Too many tries. Wait an hour, or ask the office for a new password.' : 'We could not send the email. Try again, or ask the office for a new password.');

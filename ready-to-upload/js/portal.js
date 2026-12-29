@@ -85,7 +85,7 @@ function signIn(note = '') {
     <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
     <label class="tick"><input type="checkbox" name="keep"> Keep me signed in on this device. Leave this off on a shared computer.</label>
     <p class="msg" role="alert">${note}</p><button class="btn">Sign in</button></form>
-    <p>${EMAIL_RESET ? html`<a href="${P}reset.html">Forgotten your password?</a>` : html`Forgotten your password? Ask the office for a new one on <a href="tel:+2348104170852">0810 417 0852</a>.`}</p><p><a href="${ROOT}privacy.html">How we look after your information</a></p>`);
+    <p>${EMAIL_RESET ? html`<a href="${P}reset.html">Forgotten your password?</a>` : html`Forgotten your password? Ask the office for a new one on <a href="tel:+2348145824216">0814 582 4216</a>.`}</p><p><a href="${ROOT}privacy.html">How we look after your information</a></p>`);
   onSubmit($('form'), async f => {
     localStorage.setItem('sbc-keep', f.keep ? '1' : '0');
     const { error } = await db.auth.signInWithPassword({ email: idEmail(f.who.trim()), password: f.password });

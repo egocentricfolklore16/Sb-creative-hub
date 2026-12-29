@@ -1,5 +1,5 @@
 // ---- Settings you may want to change ----
-const WHATSAPP = '2348104170852'; // number that receives website enquiries, no + or spaces
+const WHATSAPP = '2348145824216'; // number that receives website enquiries, no + or spaces
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -184,7 +184,7 @@ $$('.panel button').forEach((b, i) => b.addEventListener('click', () => {
     const draw = () => {
       const q = input.value.trim(), hits = search(q, who), shown = hits.slice(0, 8);
       list.replaceChildren(...shown.map(row));
-      status.textContent = !q ? 'Good places to start.' : hits.length > 8 ? `Showing 8 of ${hits.length} results. Add a word to narrow it down.` : hits.length ? `${hits.length} result${hits.length > 1 ? 's' : ''}.` : `Nothing here matches “${q}”. Try another word, or call 0810 417 0852 and ask us.`;
+      status.textContent = !q ? 'Good places to start.' : hits.length > 8 ? `Showing 8 of ${hits.length} results. Add a word to narrow it down.` : hits.length ? `${hits.length} result${hits.length > 1 ? 's' : ''}.` : `Nothing here matches “${q}”. Try another word, or call 0814 582 4216 and ask us.`;
     };
     input.addEventListener('input', draw);
     input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (input.value.trim()) $('a', list)?.click(); } });
@@ -272,7 +272,7 @@ if ($('#booking')) {
     $('#sent-wa').href = url; $('#sent-ref').textContent = ref; $('#sent-note').textContent = 'Saving your request...';
     form.hidden = true; $('#sent').hidden = false; $('#sent').focus({ preventScroll: true }); $('#sent').scrollIntoView({ block: 'center' });
     $('#sent-note').textContent = await saving ? 'Our office has your request. Send the WhatsApp message too, so we can reply to you there. Nothing is booked until we confirm.'
-      : 'We only receive your request when you press send in WhatsApp. If WhatsApp did not open, use the button below or call 0810 417 0852.';
+      : 'We only receive your request when you press send in WhatsApp. If WhatsApp did not open, use the button below or call 0814 582 4216.';
   });
 }
 

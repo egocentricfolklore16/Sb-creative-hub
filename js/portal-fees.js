@@ -47,14 +47,14 @@ Object.assign(pages, {
   async myfees(me) {
     const [b, charges, payments] = await getMoney(me.id);
     shell(me, 'Fees', '', html`<section class="wrap"><div class="nums three-up"><div>${owes(b)}</div><div><b>${naira(b.charged)}</b>Total fees</div><div><b>${naira(b.paid)}</b>Paid so far</div></div>${b.overdue > 0 ? html`<p class="gap-s">${overdueTag(b)}</p>` : ''}
-      <div class="two gap"><div><h2>Payments</h2>${paymentList(payments)}</div><div><h2>What you were charged</h2>${chargeList(charges)}<p class="meta" style="margin-top:22px">Something looks wrong? Call the office on <a href="tel:+2348104170852">0810 417 0852</a>.</p></div></div></section>`);
+      <div class="two gap"><div><h2>Payments</h2>${paymentList(payments)}</div><div><h2>What you were charged</h2>${chargeList(charges)}<p class="meta" style="margin-top:22px">Something looks wrong? Call the office on <a href="tel:+2348145824216">0814 582 4216</a>.</p></div></div></section>`);
   },
   async receipt(me) {
     const id = idIn(), p = id && ask(await db.from('payments').select('*').eq('id', id).maybeSingle());
     if (!p) return shell(me, 'Not found', '', html`<section class="wrap"><p>That receipt does not exist, or it is not yours. <a href="${homeFor(me.roles)}">Back to home</a></p></section>`);
     const [s, b] = await Promise.all([db.from('students').select('student_no,profiles(full_name)').eq('profile_id', p.student_id).single().then(ask), getBalance(p.student_id)]);
     const office = me.roles.includes('admin'), back = office ? `admin/account.html?id=${p.student_id}` : 'fees.html';
-    shell(me, 'Receipt', p.receipt_no, html`<section class="wrap"><article class="slip receipt${p.cancelled_at ? ' void' : ''}"><header><img src="${ROOT}assets/logo-dark.png" width="1128" height="423" alt="SB Creative Hub Ltd."><address>SB Creative Hub Ltd. RC 9258838<br>Phase 6, Block 10 Area, beside RCCG Throne of Glory, RCCG Lotto Mission House<br>0810 417 0852</address></header>
+    shell(me, 'Receipt', p.receipt_no, html`<section class="wrap"><article class="slip receipt${p.cancelled_at ? ' void' : ''}"><header><img src="${ROOT}assets/logo-dark.png" width="1128" height="423" alt="SB Creative Hub Ltd."><address>SB Creative Hub Ltd. RC 9258838<br>Phase 6, Block 10 Area, beside RCCG Throne of Glory, RCCG Lotto Mission House<br>0814 582 4216</address></header>
       <h2>Payment receipt</h2>${p.cancelled_at ? html`<p class="stamp">Cancelled on ${date(isoDay(p.cancelled_at))}: ${p.cancel_reason}</p>` : ''}
       <p class="big">${naira(p.amount)}</p><p>${inWords(p.amount)}</p>
       <dl>${row('Receipt number', p.receipt_no)}${row('Date paid', date(p.paid_on))}${row('Received from', `${s.profiles.full_name}, ${s.student_no}`)}${row('Paid by', METHOD[p.method])}${row('Reference', p.reference)}${row('Received by', p.received_by_name)}${p.cancelled_at ? '' : row(`${b.balance < 0 ? 'Paid in advance' : 'Left to pay'} on ${date(today())}`, naira(Math.abs(b.balance)))}</dl></article>

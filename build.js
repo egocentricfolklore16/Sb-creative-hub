@@ -93,7 +93,7 @@ const NAV = [
   { key: 'about', label: 'About', cols: [
     ['The hub', [['About us', 'about.html'], ['Meet the management', 'about.html#management'], ['Training, media, innovation', 'about.html#pillars'], ['Company details', 'about.html#company'], ['Privacy notice', 'privacy.html']]],
     ['Look around', [['Facilities', 'facilities.html'], ['Opening ceremony', 'gallery.html#opening'], ['Workspace pictures', 'gallery.html#workspace']]],
-    ['Find us', [['Contact and enquiries', 'contact.html'], ['Map and directions', 'contact.html#map'], ['Call 0810 417 0852', 'tel:+2348104170852']]]],
+    ['Find us', [['Contact and enquiries', 'contact.html'], ['Map and directions', 'contact.html#map'], ['Call 0814 582 4216', 'tel:+2348145824216']]]],
     card: ['workspace-01.webp', 'Inside the hub', 'Tour the workspace, studio and training room.', 'facilities.html'] },
   { key: 'services', label: 'Services', cols: [
     ['Book a space', spacesList.map(s => [esc(s.name), bookLink(s)])],

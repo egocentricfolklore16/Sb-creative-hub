@@ -13,7 +13,7 @@ Nothing is online yet. Follow these steps in order. Each one says who does it.
 - [ ] **Real courses.** Name, length and usual fee of each one, and whether you charge for registration.
 - [ ] **Fees for the website.** Most course lengths and fees are in [src/courses.json](src/courses.json). Still needed: the lengths of Web Development and AI Graphic Design & Branding, lengths and fees for the Media & Broadcast and Kids & Teens courses, and the next start dates. Anything you leave out keeps saying "Ask us".
 - [ ] **Service prices.** Prices, opening hours and the shortest booking for the studio and workspace. Prices go in [src/services.json](src/services.json). Until then the site says that you confirm the price.
-- [ ] **WhatsApp number.** Website enquiries go to 0810 417 0852. Confirm it is on WhatsApp.
+- [ ] **WhatsApp number.** Website enquiries go to 0814 582 4216. Confirm it is on WhatsApp.
 - [ ] **Photos.** Confirm that the people in the website photos agreed to appear. For children, a parent or guardian must agree.
 - [ ] **Privacy notice.** Give the page [src/pages/privacy.html](src/pages/privacy.html) to a lawyer. Ask them to check the new part about bookings, how long you keep records, storing data in Ireland, children's consent, and whether you must register with the Nigeria Data Protection Commission.
 
