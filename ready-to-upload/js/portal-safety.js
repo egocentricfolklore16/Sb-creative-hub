@@ -17,7 +17,7 @@ async function setUpCode(me, must) {
   for (const old of await factors()) if (old.status !== 'verified') await db.auth.mfa.unenroll({ factorId: old.id });
   const { data, error } = await db.auth.mfa.enroll({ factorType: 'totp', issuer: 'SB Creative Hub', friendlyName: 'Phone ' + new Date().toISOString() });
   if (error) throw new Error('We could not start the set-up. Check your internet and try again.');
-  signShell(html`<h1>Set up your second code</h1><p>Office accounts can see every student's records, so a password alone is not enough.</p>
+  signShell(html`<h1>Set up your second code</h1><p>Office accounts can look up every student, so a password alone is not enough.</p>
     <ol class="how"><li>Install an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator.</li><li>In the app, add an account and scan this square.</li><li>Type the 6 digits the app shows.</li></ol>
     <img class="qr" src="${data.totp.qr_code}" width="200" height="200" alt="Square to scan with your authenticator app">
     <details><summary>I cannot scan it</summary><p>Type this key into the app instead:</p><p class="code">${data.totp.secret.replace(/(.{4})/g, '$1 ')}</p></details>
@@ -66,7 +66,7 @@ function resetPage() {
 const accountBefore = pages.account, personBefore = pages.person, activityBefore = pages.activity;
 pages.account = async me => {
   await accountBefore(me);
-  if (!me.roles.includes('admin')) return;
+  if (!isDesk(me)) return;
   const has = (await factors()).find(x => x.status === 'verified'), box = document.createElement('div');
   put(box, html`<h2 style="margin-top:44px">Second sign-in code</h2><p style="margin-top:12px">${has ? 'On. You type a code from your phone each time you sign in.' : 'Off. With it on, someone who learns your password still cannot get in.'}</p><form><p class="msg" role="alert"></p><div><button class="btn line">${has ? 'Move it to a new phone' : 'Set it up'}</button></div></form>`);
   $('main section>div:last-child').append(box);
@@ -78,7 +78,7 @@ pages.account = async me => {
 pages.person = async me => {
   await personBefore(me);
   const id = new URLSearchParams(location.search).get('id'), form = $('#reset');
-  if (!form || !ask(await db.from('user_roles').select('role').eq('profile_id', id).eq('role', 'admin')).length) return;
+  if (!form || !ask(await db.from('user_roles').select('role').eq('profile_id', id).in('role', ['admin', 'staff'])).length) return;
   $('.acts', form).insertAdjacentHTML('beforeend', '<button type="button" class="btn line" id="nocode">Remove their second code</button>');
   $('#nocode').onclick = async e => {
     if (!confirm('Only do this if you are sure it is really them, for example face to face. They will set up a new code. Continue?')) return;
@@ -89,11 +89,13 @@ pages.person = async me => {
 };
 // Every table, with the columns that put it in a fixed order.
 const TABLES = { profiles: 'id', profile_private: 'profile_id', user_roles: 'profile_id,role', students: 'profile_id', guardians: 'id', programmes: 'id', courses: 'id', classes: 'id', class_teachers: 'class_id,teacher_id', enrolments: 'id', class_sessions: 'id', attendance: 'session_id,student_id', announcements: 'id', calendar_events: 'id',
-  materials: 'id', assignments: 'id', submissions: 'id', submission_marks: 'submission_id', assessments: 'id', scores: 'assessment_id,student_id', charges: 'id', payments: 'id', cbt_questions: 'id', cbt_tests: 'id', cbt_test_questions: 'test_id,question_id', cbt_attempts: 'id', cbt_answers: 'attempt_id,question_id', activity_log: 'id', bookings: 'id' };
+  materials: 'id', assignments: 'id', submissions: 'id', submission_marks: 'submission_id', assessments: 'id', scores: 'assessment_id,student_id', charges: 'id', payments: 'id', cbt_questions: 'id', cbt_tests: 'id', cbt_test_questions: 'test_id,question_id', cbt_attempts: 'id', cbt_answers: 'attempt_id,question_id', activity_log: 'id', bookings: 'id',
+  tasks: 'id', work_hours: 'id', leave_requests: 'id', help_requests: 'id', help_messages: 'id', payment_notices: 'id', certificates: 'id', student_notes: 'id' };
+const STAGE = { bookings: ['bookings'], tasks: ['tasks', 'work_hours', 'leave_requests', 'help_requests', 'help_messages', 'payment_notices', 'certificates', 'student_notes'] }; // added by stage8 and stage9: skipped until those have been run
 async function allRecords() {
   const tables = {};
-  const missing = (await db.from('bookings').select('id').limit(1)).error?.code === 'PGRST205'; // stage8_bookings.sql has not been run yet
-  const todo = Object.entries(TABLES).filter(([t]) => !(missing && t === 'bookings'));
+  const missing = (await Promise.all(Object.entries(STAGE).map(async ([t, all]) => isOff(await db.from(t).select('id').limit(1)) ? all : []))).flat();
+  const todo = Object.entries(TABLES).filter(([t]) => !missing.includes(t));
   while (todo.length) await Promise.all(todo.splice(0, 7).map(async ([t, keys]) => { tables[t] = await every(() => keys.split(',').reduce((q, k) => q.order(k), db.from(t).select('*'))); }));
   return { made_at: new Date().toISOString(), note: 'All portal records. Uploaded files and passwords are not included.', tables };
 }

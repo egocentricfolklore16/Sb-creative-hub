@@ -14,7 +14,8 @@ One sign-in page. After signing in, each person sees only the portal for their r
 |---|---|---|
 | **Student** | Registered students | Their classes, timetable, materials, assignments, results, attendance, fees and CBT practice |
 | **Teacher** | Your tutors | Their own classes: attendance, materials, assignments, marking, results, CBT questions |
-| **Admin** | You and office staff | Everything: people, programmes, classes, fees, announcements, certificates |
+| **Staff** | Front desk and other staff | Help desk, bookings, today's classes, phone numbers, tasks, working hours, leave |
+| **Admin** | You and whoever handles money | Everything: people, programmes, classes, fees, announcements, certificates |
 
 You asked for student and teacher portals. I added **admin** because someone has to register students, assign teachers and record fees. Without it, you would have to do that inside Supabase by hand.
 
@@ -430,6 +431,18 @@ Each stage ends with something you can open and try. The next starts after you a
 - **Records download.** Admins can download every record from the Activity page. It does not include uploaded files, and it is not a one-click restore.
 - **Clearing the test data.** The script is `supabase/go-live/clear-test-data.sql`. It is locked, and has only been rehearsed and cancelled. It keeps the programme names.
 - **Website files.** `node release.js` builds and checks the `ready-to-upload` folder.
+
+### Built in stage 9
+
+The database part is `supabase/migrations/stage9_staff.sql`, checked by `supabase/test-staff.mjs`. It must be run in Supabase before these work.
+
+- **Staff portal.** A fourth role for the front desk. Staff cannot read fees, results, addresses, dates of birth or the activity log.
+- **Help desk.** Students and teachers ask the office; staff and admins answer. The whole office can read every message, so there is still no private chat with a student.
+- **Tasks, working hours and leave** for staff and teachers. Admins give tasks, decide leave and correct hours on the Staff page. Nobody can approve their own leave.
+- **Payment notices.** A student reports a transfer, with proof if they like. An admin confirms it, which makes the receipt. The same bank reference cannot be confirmed twice.
+- **Certificates.** Admins give one to a student marked as completed. Anyone with the code can check it on `verify.html`.
+- **Progress notes** for the teachers of a class and admins, and **reports** with spreadsheets for admins.
+- Still not built from version two: email notifications.
 
 ### Changed while building stage 5
 

@@ -57,11 +57,11 @@ Deno.serve(async (req) => {
     const p = body.person ?? {};
 
     if (body.action === 'create') {
-      if (!['student', 'teacher', 'admin'].includes(p.role)) throw new UserError('Choose student, teacher or admin.');
+      if (!['student', 'teacher', 'staff', 'admin'].includes(p.role)) throw new UserError('Choose student, teacher, staff or admin.');
       const email = String(p.email ?? '').trim().toLowerCase();
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new UserError('Check the email address.');
       if (email.endsWith('.invalid')) throw new UserError('Check the email address.');
-      if (!email && p.role !== 'student') throw new UserError('Teachers and admins need an email address.');
+      if (!email && p.role !== 'student') throw new UserError('Teachers, staff and admins need an email address.');
       let studentNo: string | null = null;
       if (p.role === 'student') {
         const { data, error } = await admin.rpc('next_student_no');

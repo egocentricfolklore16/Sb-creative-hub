@@ -1,0 +1,13 @@
+<!--{"title":"Check a certificate | SB Creative Hub","description":"Type the code printed on an SB Creative Hub certificate to check that it is genuine.","crumb":"Check a certificate","eyebrow":"For employers and schools","h1":"Check a certificate","lede":"Every certificate we give has a code. Type it here to see who it belongs to.","side":"study","c":"var(--sun)"}-->
+<section class="card" id="check">
+  <h2>Type the code</h2>
+  <p>It has 12 letters and numbers and is printed at the bottom of the certificate.</p>
+  <form id="verify">
+      <label for="v-code">Certificate code</label>
+      <input id="v-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="1A2B-3C4D-5E6F" maxlength="20" required>
+      <button class="btn" type="submit">Check it</button>
+  </form>
+  <div id="v-result" class="verdict" role="status"></div>
+  <p class="hint">Something does not look right? Call us on <a href="tel:+2348145824216">0814 582 4216</a>.</p>
+</section>
+<script src="js/verify.js" defer></script>

@@ -185,7 +185,7 @@ Object.assign(pages, {
     const c = await getClass();
     if (!c) return shell(me, 'Not found', '', html`<section class="wrap"><p>You are not in this class, or it does not exist. <a href="${homeFor(me.roles)}">Back to home</a></p></section>`);
     const run = me.roles.includes('admin') || c.class_teachers.some(t => t.teacher_id === me.id);
-    const names = [['overview', 'Overview'], ...(run ? [['attendance', 'Attendance']] : []), ['materials', 'Materials'], ['assignments', 'Assignments'], ['results', 'Results']];
+    const names = [['overview', 'Overview'], ...(run ? [['attendance', 'Attendance']] : []), ['materials', 'Materials'], ['assignments', 'Assignments'], ['results', 'Results'], ...(run ? [['notes', 'Notes']] : [])];
     const at = names.some(n => n[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
     const [body, wire] = at === 'overview' ? await overview(c, me, run) : await tabs[at](c, me, run);
     shell(me, c.courses.title, c.name, html`<section class="wrap"><div class="tabs">${names.map(([k, t]) => html`<a href="#${k}"${attr(k === at, 'aria-current="page"')}>${t}</a>`)}</div>${body}</section>`);

@@ -466,3 +466,4 @@ form .btn{margin-top:22px}.hint{margin-top:10px;font-size:14.5px;color:var(--mut
 @media(max-width:860px){.spaces{grid-template-columns:1fr}.jobs{gap:12px}.spaces a{min-height:340px}.serve .intro{margin-bottom:26px}}
 @media(max-width:600px){.cols{grid-template-columns:1fr 1fr}.jobs a,.jobs a:nth-child(-n+3){grid-column:1/-1;display:grid;grid-template-columns:52px 1fr;gap:4px 16px;padding:20px}.jobs svg:not(.ic){width:48px;height:48px;grid-row:1/5;margin:0}.jobs a>:not(svg){grid-column:2}}
 @media(min-width:1121px) and (max-width:1270px){.top>.wrap{gap:12px}.links>ul{gap:11px}.links li>a{font-size:15px}.hero .tile{padding-inline:9px;font-size:16px}}
+.verdict:not(:empty){margin-top:24px;padding:18px 22px;background:#f4f1f8;border-left:8px solid var(--mute)}.verdict.yes{background:#e4f5e9;border-color:#1d7a3e}.verdict.no{background:#fde7e5;border-color:#b3261e}.verdict p{margin-top:6px}

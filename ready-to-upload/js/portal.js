@@ -51,7 +51,7 @@ function onSubmit(form, run) {
     b.disabled = false;
   });
 }
-const homeFor = roles => P + (roles.includes('admin') ? 'admin/' : roles.includes('teacher') ? 'teacher/' : 'student/');
+const homeFor = roles => P + (roles.includes('admin') ? 'admin/' : roles.includes('staff') ? 'staff/' : roles.includes('teacher') ? 'teacher/' : 'student/');
 
 async function whoAmI() {
   const { data: { session } } = await db.auth.getSession();
@@ -60,7 +60,7 @@ async function whoAmI() {
   if (!p || p.status !== 'active') { await db.auth.signOut({ scope: 'local' }); throw new Error('This account is not active. Please contact the office.'); }
   const roles = p.user_roles.map(r => r.role);
   // Office accounts may need a second code. The database refuses office records until it is typed.
-  const code = roles.includes('admin') ? ask(await db.rpc('my_code_state')) : 'ok';
+  const code = roles.includes('admin') || roles.includes('staff') ? ask(await db.rpc('my_code_state')) : 'ok';
   return { ...p, roles, code, email: session.user.email };
 }
 
@@ -118,17 +118,18 @@ addEventListener('pageshow', e => { if (e.persisted) { document.body.replaceChil
 
 /* ---------- pages after signing in ---------- */
 const NAV = {
-  student: [['student', 'Home', 'student/'], ['work', 'Assignments', 'assignments.html'], ['myresults', 'Results', 'results.html'], ['mycbt', 'CBT', 'cbt.html'], ['timetable', 'Timetable', 'timetable.html'], ['myfees', 'Fees', 'fees.html'], ['calendar', 'Calendar', 'calendar.html']],
-  teacher: [['teacher', 'Home', 'teacher/'], ['marking', 'Marking', 'marking.html'], ['tests', 'CBT', 'tests.html'], ['timetable', 'Timetable', 'timetable.html'], ['calendar', 'Calendar', 'calendar.html']],
-  admin: [['admin', 'Home', 'admin/'], ['bookings', 'Bookings', 'admin/bookings.html'], ['people', 'People', 'admin/people.html'], ['classes', 'Classes', 'admin/classes.html'], ['courses', 'Courses', 'admin/courses.html'], ['tests', 'CBT', 'tests.html'], ['fees', 'Fees', 'admin/fees.html'], ['announcements', 'Announcements', 'admin/announcements.html'], ['calendar', 'Calendar', 'calendar.html'], ['activity', 'Activity', 'admin/activity.html']],
+  student: [['student', 'Home', 'student/'], ['work', 'Assignments', 'assignments.html'], ['myresults', 'Results', 'results.html'], ['mycbt', 'CBT', 'cbt.html'], ['timetable', 'Timetable', 'timetable.html'], ['myfees', 'Fees', 'fees.html'], ['calendar', 'Calendar', 'calendar.html'], ['requests', 'Help desk', 'requests.html']],
+  teacher: [['teacher', 'Home', 'teacher/'], ['marking', 'Marking', 'marking.html'], ['tests', 'CBT', 'tests.html'], ['timetable', 'Timetable', 'timetable.html'], ['calendar', 'Calendar', 'calendar.html'], ['mywork', 'My work', 'work.html'], ['requests', 'Help desk', 'requests.html']],
+  staff: [['staff', 'Home', 'staff/'], ['requests', 'Help desk', 'requests.html'], ['bookings', 'Bookings', 'staff/bookings.html'], ['directory', 'People', 'staff/people.html'], ['mywork', 'My work', 'work.html'], ['timetable', 'Timetable', 'timetable.html'], ['calendar', 'Calendar', 'calendar.html']],
+  admin: [['admin', 'Home', 'admin/'], ['requests', 'Help desk', 'requests.html'], ['bookings', 'Bookings', 'admin/bookings.html'], ['people', 'People', 'admin/people.html'], ['team', 'Staff', 'admin/staff.html'], ['classes', 'Classes', 'admin/classes.html'], ['courses', 'Courses', 'admin/courses.html'], ['tests', 'CBT', 'tests.html'], ['fees', 'Fees', 'admin/fees.html'], ['announcements', 'Announcements', 'admin/announcements.html'], ['calendar', 'Calendar', 'calendar.html'], ['reports', 'Reports', 'admin/reports.html'], ['activity', 'Activity', 'admin/activity.html']],
 };
-const COLOR = { student: 'var(--sky)', teacher: 'var(--rose)', admin: 'var(--sun)' };
+const COLOR = { student: 'var(--sky)', teacher: 'var(--rose)', staff: 'var(--coral)', admin: 'var(--sun)' };
 
 function shell(me, title, intro, body, right = '') {
   const role = document.body.dataset.role || (me.roles.includes('admin') ? 'admin' : me.roles[0]);
-  document.body.style.setProperty('--c', COLOR[role]);
+  document.body.style.setProperty('--c', COLOR[role]); document.body.classList.toggle('office', role === 'admin');
   document.title = `${title} | SB Creative Hub portal`;
-  const at = { sit: 'mycbt', cbtresult: role === 'student' ? 'mycbt' : 'tests', test: 'tests', bank: 'tests', ledger: 'fees', receipt: role === 'admin' ? 'fees' : 'myfees', person: 'people', new: 'people', adminclass: 'classes', class: role === 'admin' ? 'classes' : role, assignment: { student: 'work', teacher: 'marking', admin: 'classes' }[role] }[page] || page;
+  const at = { request: 'requests', certificate: { student: 'myresults', admin: 'classes' }[role], sit: 'mycbt', cbtresult: role === 'student' ? 'mycbt' : 'tests', test: 'tests', bank: 'tests', ledger: 'fees', receipt: role === 'admin' ? 'fees' : 'myfees', person: 'people', new: 'people', adminclass: 'classes', class: role === 'admin' ? 'classes' : role, assignment: { student: 'work', teacher: 'marking', admin: 'classes' }[role] }[page] || page;
   put(document.body, html`<header><div class="wrap"><a href="${homeFor(me.roles)}"><img src="${ROOT}assets/logo-dark.png" width="1128" height="423" alt="Portal home"></a>
     <nav aria-label="Portal">${[...NAV[role], ['account', 'My account', 'account.html']].map(([k, t, u]) => html`<a href="${P + u}"${k === at ? new Safe(' aria-current="page"') : ''}>${t}</a>`)}</nav>
     <button class="out" type="button">Sign out</button></div></header>
@@ -137,7 +138,7 @@ function shell(me, title, intro, body, right = '') {
   const nav = $('nav'), on = $('[aria-current]', nav); if (on) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - 40;
 }
 const row = (k, v) => v ? html`<dt>${k}</dt><dd>${v}</dd>` : '';
-const ROLE = { student: 'Student', teacher: 'Teacher', admin: 'Admin' };
+const ROLE = { student: 'Student', teacher: 'Teacher', staff: 'Staff', admin: 'Admin' };
 const statusTag = p => p.status !== 'active' ? html`<span class="tag bad">${p.status === 'left' ? 'Left' : 'Suspended'}</span>`
   : p.must_change_password ? html`<span class="tag">Not signed in yet</span>` : html`<span class="tag good">Active</span>`;
 const PEOPLE = 'id,full_name,status,must_change_password,created_at,user_roles(role),students(student_no,joined_on,status),profile_private(email,phone,address,date_of_birth)';
@@ -150,14 +151,14 @@ const pages = {
       <p style="margin-top:20px">If anything else is wrong, ask the office to correct it.</p></div>
       <div><h2>Change password</h2><form id="pw"><input type="text" autocomplete="username" value="${me.email}" hidden>${passwordFields}<div><button class="btn">Change password</button></div></form></div></section>`);
     onSubmit($('#phone'), async f => { ask(await db.from('profile_private').update({ phone: f.phone.trim() || null }).eq('profile_id', me.id).select('phone').single()); return 'Saved.'; });
-    onSubmit($('#pw'), async (f, form) => { await changePassword(f, me.email); if (me.roles.includes('admin')) { location.href = P; return; } form.reset(); return 'Password changed. Other devices have been signed out.'; });
+    onSubmit($('#pw'), async (f, form) => { await changePassword(f, me.email); if (me.roles.includes('admin') || me.roles.includes('staff')) { location.href = P; return; } form.reset(); return 'Password changed. Other devices have been signed out.'; });
   },
 
   /* ---------- office ---------- */
   async admin(me) {
     const all = await every(() => db.from('user_roles').select('role,profiles!inner(status)').eq('profiles.status', 'active').order('profile_id').order('role'));
     const n = r => all.filter(x => x.role === r).length;
-    shell(me, `Hello, ${first(me.full_name)}`, '', html`<section class="wrap"><h2 style="margin-bottom:20px">Active accounts</h2><div class="stats">${[['student', 'Students'], ['teacher', 'Teachers'], ['admin', 'Admins']].map(([r, t]) => html`<a href="people.html#${r}" style="--c:${new Safe(COLOR[r])}"><b>${n(r)}</b>${t}</a>`)}</div></section>
+    shell(me, `Hello, ${first(me.full_name)}`, '', html`<section class="wrap"><h2 style="margin-bottom:20px">Active accounts</h2><div class="stats four">${[['student', 'Students'], ['teacher', 'Teachers'], ['staff', 'Staff'], ['admin', 'Admins']].map(([r, t]) => html`<a href="people.html#${r}" style="--c:${new Safe(COLOR[r])}"><b>${n(r)}</b>${t}</a>`)}</div></section>
       <section class="wrap" style="padding-top:0"><h2>Latest activity</h2><div id="log"></div></section>`, html`<a class="btn" href="new.html">Register someone</a>`);
     await activity($('#log'), 6);
   },
@@ -167,7 +168,7 @@ const pages = {
   },
   async people(me) {
     const all = await every(() => db.from('profiles').select(PEOPLE).order('full_name').order('id'));
-    shell(me, 'People', '', html`<section class="wrap"><div class="tools"><div class="tabs" role="group" aria-label="Show">${[['student', 'Students'], ['teacher', 'Teachers'], ['admin', 'Admins']].map(([r, t]) => html`<button type="button" data-r="${r}">${t}</button>`)}</div>
+    shell(me, 'People', '', html`<section class="wrap"><div class="tools"><div class="tabs" role="group" aria-label="Show">${[['student', 'Students'], ['teacher', 'Teachers'], ['staff', 'Staff'], ['admin', 'Admins']].map(([r, t]) => html`<button type="button" data-r="${r}">${t}</button>`)}</div>
       <label>Search <input type="search" placeholder="Name, student ID or phone"></label></div><div id="list"></div></section>`, html`<a class="btn" href="new.html">Register someone</a>`);
     let role = location.hash.slice(1); if (!ROLE[role]) role = 'student';
     const draw = () => {
@@ -175,16 +176,19 @@ const pages = {
       document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === role));
       const list = all.filter(p => p.user_roles.some(r => r.role === role) && [p.full_name, p.students?.student_no, p.profile_private?.phone, p.profile_private?.email].join(' ').toLowerCase().includes(q));
       put($('#list'), list.length ? html`<table><thead><tr><th>Name</th>${role === 'student' ? html`<th>Student ID</th>` : ''}<th>Phone</th><th>Account</th></tr></thead><tbody>${list.map(p => html`<tr><th scope="row"><a href="person.html?id=${p.id}">${p.full_name}</a></th>${role === 'student' ? html`<td data-l="ID">${p.students?.student_no}</td>` : ''}<td data-l="Phone">${p.profile_private?.phone || 'None'}</td><td>${statusTag(p)}</td></tr>`)}</tbody></table>`
-        : html`<p class="empty">${q ? 'Nobody matches that search.' : `No ${role}s yet.`}</p>`);
+        : html`<p class="empty">${q ? 'Nobody matches that search.' : `No ${role === 'staff' ? 'staff' : role + 's'} yet.`}</p>`);
     };
     $('[type=search]').oninput = draw;
     $('.tabs').onclick = e => { if (e.target.dataset.r) { role = e.target.dataset.r; history.replaceState(null, '', '#' + role); draw(); } };
     draw();
   },
   async new(me) {
-    shell(me, 'Register someone', '', html`<section class="wrap"><form style="margin-top:0"><label>They are a <select name="role"><option value="student">Student</option><option value="teacher">Teacher</option><option value="admin">Admin</option></select></label>
+    shell(me, 'Register someone', '', html`<section class="wrap"><form style="margin-top:0"><label>They are a <select name="role"><option value="student">Student</option><option value="teacher">Teacher</option><option value="staff">Staff</option><option value="admin">Admin</option></select><small id="can"></small></label>
       ${personFields({}, true)}<p class="msg" role="alert"></p><div><button class="btn">Create account</button></div></form></section>`);
-    const form = $('form'); bindPerson(form);
+    const form = $('form'); if (location.hash === '#staff') form.role.value = 'staff';
+    const CAN = { student: '', teacher: 'Teachers see only the classes you give them.', staff: 'Front desk: help desk, bookings, today\'s classes and phone numbers. They cannot see fees, results, addresses or dates of birth.', admin: 'Admins see and change everything, including fees.' };
+    const say = () => { $('#can').textContent = CAN[form.role.value]; }; form.role.addEventListener('change', say); say();
+    bindPerson(form);
     onSubmit(form, async f => {
       const r = await call('people', { action: 'create', person: person(f) });
       slip(form, f.full_name, r.sign_in, r.password, html`<a class="btn line" href="person.html?id=${r.id}">Open their record</a><a class="btn line" href="new.html">Register another</a>`);
@@ -284,6 +288,12 @@ function describe(x, names) {
     charges: () => x.action === 'insert' ? `Added fee: ${v.description}, ${naira(v.amount)}` : `Cancelled fee: ${v.description}, ${naira(v.amount)}. Reason: ${v.cancel_reason}`,
     payments: () => x.action === 'insert' ? `Recorded payment ${v.receipt_no}, ${naira(v.amount)}` : `Cancelled payment ${v.receipt_no}, ${naira(v.amount)}. Reason: ${v.cancel_reason}`,
     scores: () => `Changed the published score for ${x.after.title} from ${x.before?.score ?? 'none'} to ${x.after.score}. Reason: ${x.after.reason}`,
+  });
+  Object.assign(S, {
+    leave_requests: () => ({ approved: 'Approved leave', declined: 'Declined leave', cancelled: 'Cancelled their leave' }[x.after.status] || 'Changed a leave request'),
+    work_hours: () => 'Corrected their working hours', student_notes: () => 'Removed a progress note',
+    payment_notices: () => `Did not accept a payment notice. Reason: ${x.after.note}`,
+    certificates: () => x.action === 'insert' ? `Gave a certificate for ${v.course_title}, ${v.code}` : `Withdrew a certificate. Reason: ${v.revoke_reason}`,
   });
   if (S[x.table_name]) return S[x.table_name]();
   if (x.action === 'password_reset') return 'Gave a new temporary password';

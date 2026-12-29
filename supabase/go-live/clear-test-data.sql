@@ -29,10 +29,9 @@ begin
     raise exception 'Delete the test files first, in Supabase under Storage. Nothing was changed.'; end if;
 
   -- Programmes stay, because their names are real. Everything below them goes.
-  truncate public.cbt_answers, public.cbt_attempts, public.cbt_test_questions, public.cbt_tests, public.cbt_questions,
-    public.payments, public.charges, public.scores, public.assessments, public.submission_marks, public.submissions, public.assignments, public.materials,
-    public.attendance, public.class_sessions, public.class_teachers, public.enrolments, public.announcements, public.calendar_events,
-    public.classes, public.courses, public.guardians, public.students, private.receipt_counters, private.student_counters;
+  -- The stage 9 tables point at these, so they are all cleared in one go.
+  execute 'truncate public.cbt_answers, public.cbt_attempts, public.cbt_test_questions, public.cbt_tests, public.cbt_questions, public.payments, public.charges, public.scores, public.assessments, public.submission_marks, public.submissions, public.assignments, public.materials, public.attendance, public.class_sessions, public.class_teachers, public.enrolments, public.announcements, public.calendar_events, public.classes, public.courses, public.guardians, public.students, private.receipt_counters, private.student_counters'
+    || case when to_regclass('public.tasks') is not null then ', public.certificates, public.payment_notices, public.student_notes, public.help_messages, public.help_requests, public.leave_requests, public.work_hours, public.tasks' else '' end;
   if to_regclass('public.bookings') is not null then truncate public.bookings; end if;
   delete from public.user_roles where profile_id = any(test_ids);
   delete from public.profile_private where profile_id = any(test_ids);

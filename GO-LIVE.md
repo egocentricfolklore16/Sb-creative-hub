@@ -34,6 +34,14 @@ Nothing is online yet. Follow these steps in order. Each one says who does it.
 - [ ] In Supabase, open the portal's project, then **SQL Editor**. Paste everything in [stage8_bookings.sql](supabase/migrations/stage8_bookings.sql) and press **Run**, once. It adds one new table and changes no existing records. Until this is done, bookings reach you on WhatsApp only.
 - [ ] Send a test booking from the website, then find it in the portal under **Bookings**.
 
+### Switch on the staff portal
+
+Do this after the bookings step above. Until it is done, the new pages say "not switched on yet" and everything else works as before.
+
+- [ ] In **SQL Editor**, paste everything in [stage9_staff.sql](supabase/migrations/stage9_staff.sql) and press **Run**, once. It adds new tables and changes no existing records. If it reports an error, nothing was changed: send me the message.
+- [ ] In **Edge Functions**, open **people**, replace its code with [index.ts](supabase/functions/people/index.ts) and deploy it. Without this, the portal refuses to create staff accounts.
+- [ ] In the portal, open **Staff**, then **Register someone**, and create a test staff account. Sign in as that person and look round.
+
 ### Email sending
 
 Supabase's own email only reaches your own team, two messages an hour. To let people reset their password by email you need a sending service, such as Resend, Brevo or Amazon SES. This can wait: until then the office gives new passwords.
@@ -95,6 +103,8 @@ This removes all test people, sample courses, test payments and practice questio
 
 ## Good to know
 
+- **Who gets a staff account.** Front desk people. They see names, phone numbers, guardians' phone numbers, bookings, classes and help desk questions. They cannot see fees, results, addresses or dates of birth. Give an admin account only to people who handle money.
+- **Second code for staff.** When the test data is cleared, the second sign-in code becomes compulsory for staff as well as admins.
 - **Backups.** Pro keeps daily copies of the records for 7 days. Files that students and teachers upload are **not** in any backup, so teachers should keep their own copies of class materials.
 - **The records download** is a safety copy for you to keep. Putting it back into the portal would need a developer.
 - **An admin loses their phone.** The other admin opens that person's page and presses **Remove their second code**.

@@ -101,7 +101,7 @@ const NAV = [
     note: ['Book in three steps', 'Fill in the form, press send in WhatsApp, and we confirm the price and time.', 'Book a service', 'services.html#book'] },
   { key: 'programmes', label: 'Programmes', wide: ['Programmes', PROGS.map(p => [esc(p.name), `programmes.html#${p.id}`, p.courses.length, p.colour])], cols: [
     ['Choosing', [['All programmes', 'programmes.html'], ['Fees and start dates', 'admissions.html#fees'], ['Help me choose', 'contact.html']]],
-    ['Learning tools', [['CBT practice test', 'cbt.html'], ['Student portal', PORTAL_HOME]]]] },
+    ['Learning tools', [['CBT practice test', 'cbt.html'], ['Student portal', PORTAL_HOME], ['Check a certificate', 'verify.html']]]] },
   { key: 'admissions', label: 'Admissions', cols: [
     ['How to join', [['Four steps to register', 'admissions.html#steps'], ['Fees and start dates', 'admissions.html#fees'], ['Free for students', 'admissions.html#free'], ['Questions people ask', 'admissions.html#questions']]],
     ['Next step', [['Send an enquiry', 'contact.html#enquire'], ['Visit the hub', 'contact.html#map'], ['Register a child', 'programmes.html#p-kids']]]],
@@ -168,6 +168,7 @@ for (const file of fs.readdirSync(__dirname + '/src/pages')) {
 
 // Portal pages: one small shell each, js/portal.js does the rest.
 const PORTAL = { 'index': ['signin'], 'account': ['account'], 'reset': ['reset'], 'student/index': ['student', 'student'], 'teacher/index': ['teacher', 'teacher'],
+  'staff/index': ['staff', 'staff'], 'staff/bookings': ['bookings', 'staff'], 'staff/people': ['directory', 'staff'], 'work': ['mywork'], 'requests': ['requests'], 'request': ['request'], 'certificate': ['certificate'], 'admin/staff': ['team', 'admin'], 'admin/reports': ['reports', 'admin'],
   'admin/index': ['admin', 'admin'], 'admin/bookings': ['bookings', 'admin'], 'admin/people': ['people', 'admin'], 'admin/new': ['new', 'admin'], 'admin/person': ['person', 'admin'], 'admin/activity': ['activity', 'admin'],
   'timetable': ['timetable'], 'calendar': ['calendar'], 'class': ['class'], 'assignments': ['work', 'student'], 'results': ['myresults', 'student'], 'marking': ['marking', 'teacher'], 'assignment': ['assignment'], 'fees': ['myfees', 'student'], 'receipt': ['receipt'], 'cbt': ['mycbt', 'student'], 'sit': ['sit', 'student'], 'cbt-result': ['cbtresult'], 'tests': ['tests'], 'test': ['test'], 'questions': ['bank'], 'admin/fees': ['fees', 'admin'], 'admin/account': ['ledger', 'admin'], 'admin/courses': ['courses', 'admin'], 'admin/classes': ['classes', 'admin'], 'admin/class': ['adminclass', 'admin'], 'admin/announcements': ['announcements', 'admin'] };
 for (const [file, [page, role]] of Object.entries(PORTAL)) {
@@ -194,6 +195,7 @@ for (const [file, [page, role]] of Object.entries(PORTAL)) {
 <script src="${up}js/portal-fees.js"></script>
 <script src="${up}js/portal-cbt.js"></script>
 <script src="${up}js/portal-bookings.js"></script>
+<script src="${up}js/portal-staff.js"></script>
 <script src="${up}js/portal-safety.js"></script>
 </body>
 </html>
