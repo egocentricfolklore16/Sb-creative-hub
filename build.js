@@ -134,7 +134,7 @@ const SIDES = { about: ['About the hub', [['About us', 'about'], ['Facilities', 
   study: ['Study with us', [['Programmes', 'programmes'], ['Admissions and fees', 'admissions'], ['CBT practice', 'cbt'], ['Contact', 'contact']]] };
 const banner = m => !m.h1 ? '' : `<section class="banner${m.cutout ? ' cut' : ''}${m.dark ? ' dark' : ''}" style="--c:${m.c}"><div class="wrap">
   <div><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">${m.crumb}</span></nav>
-  <p class="eyebrow">${m.eyebrow}</p><h1>${m.h1}</h1><p class="lede">${m.lede}</p>${m.jump ? jump : ''}</div>${m.photo ? `<img src="assets/${m.photo}" alt="" style="object-position:${m.pos || '50% 30%'}">` : ''}</div>${m.strip ? `<svg class="strip" viewBox="0 58 720 282" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#${m.strip}"/></svg>` : ''}</section>\n`;
+  <p class="eyebrow">${m.eyebrow}</p><h1>${m.h1}</h1><p class="lede">${m.lede}</p>${m.jump ? jump : ''}</div>${m.photo ? `<img src="assets/${m.photo}" alt="" style="object-position:${m.pos || '50% 30%'}">` : ''}</div>${m.strip ? `<svg class="strip" viewBox="0 58 720 282" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><use href="#${m.strip}"/></svg>` : ''}</section>\n`;
 const aside = (m, name, body) => {
   if (!m.side) return body;
   // anything above <!--inner--> runs the full width of the page, without the side menu

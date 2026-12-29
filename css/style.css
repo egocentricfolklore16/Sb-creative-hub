@@ -89,7 +89,8 @@ summary{list-style:none}summary::-webkit-details-marker{display:none}
 .quick,.focus,.three,.spot,.colleges,.cbt,.life,.numbers,.find{padding-block:var(--gap)}
 .quick{--pad:clamp(56px,6vw,84px);padding-block:var(--pad);border-bottom:1px solid var(--line)}
 .quick .split>div:first-child{align-self:stretch;display:flex;flex-direction:column}.seek{display:block;width:100%;max-width:400px;margin:auto 0 calc(-1*var(--pad));padding-top:24px}
-@media(max-width:860px){.seek{display:none}} /* on phones there is no gap to fill, and the search box should stay close */
+/* on phones the drawing goes under the results, so the search box stays close to its heading */
+@media(max-width:860px){.quick .split{gap:0}.quick .split>div:first-child{display:contents}.quick .split>.finder{margin-top:28px}.seek{order:3;margin:12px auto calc(-1*var(--pad))}}
 .split{display:grid;grid-template-columns:.52fr 1fr;gap:36px clamp(40px,5vw,72px);align-items:start}.split.even{grid-template-columns:1fr 1.15fr}
 .split>div:not(.exam)>p:not(.eyebrow){margin-top:14px;color:var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
@@ -314,7 +315,7 @@ footer .map{height:300px;margin-bottom:52px}footer .map .btn,main:has(.map)~foot
 .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:22px 34px;border-top:1px solid rgb(255 255 255/.14);font-size:14px}
 
 /* ---- inner pages ---- */
-.banner{background:var(--c);color:var(--ink);overflow:clip}.banner.dark{color:#fff}.strip{display:block;width:100%;height:clamp(180px,30vw,440px)}.banner:has(.strip) .wrap,.banner:has(+.space) .wrap{min-height:0!important}
+.banner{background:var(--c);color:var(--ink);overflow:clip}.banner.dark{color:#fff}.strip{display:block;width:100%;height:auto;aspect-ratio:720/282;max-height:440px;overflow:hidden;font-family:var(--brand)}.banner:has(.strip) .wrap,.banner:has(+.space) .wrap{min-height:0!important}
 .banner .wrap{display:grid;grid-template-columns:1.35fr 1fr;gap:32px clamp(36px,6vw,96px);align-items:center;padding-block:52px;min-height:420px}
 .banner:not(:has(img)) .wrap{grid-template-columns:1fr;min-height:320px}
 .crumbs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px;font-size:14px;font-weight:600}.crumbs a{text-underline-offset:5px}
@@ -468,3 +469,50 @@ form .btn{margin-top:22px}.hint{margin-top:10px;font-size:14.5px;color:var(--mut
 @media(max-width:860px){.spaces{grid-template-columns:1fr}.jobs{gap:12px}.spaces a{min-height:340px}.serve .intro{margin-bottom:26px}}
 @media(max-width:600px){.cols{grid-template-columns:1fr 1fr}.jobs a,.jobs a:nth-child(-n+3){grid-column:1/-1;display:grid;grid-template-columns:52px 1fr;gap:4px 16px;padding:20px}.jobs svg:not(.ic){width:48px;height:48px;grid-row:1/5;margin:0}.jobs a>:not(svg){grid-column:2}}
 @media(min-width:1121px) and (max-width:1270px){.top>.wrap{gap:12px}.links>ul{gap:11px}.links li>a{font-size:15px}.hero .tile{padding-inline:9px;font-size:16px}}
+
+/* ---- drawings that react (js/scenes.js) ---- */
+.scene{display:block;width:100%;height:auto;background:var(--c,transparent);overflow:hidden;font-family:var(--brand)}
+.alive{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.steps+.scene{margin-top:34px;clip-path:var(--cut)}.scene.street{margin-top:20px}.scene.sitter{max-width:480px;margin-top:28px;overflow:visible}.scene.bookpic{margin-top:28px;max-height:380px;clip-path:var(--cut)}
+.p{translate:calc(var(--x,0)*var(--d,0)*1px) calc(var(--y,0)*var(--d,0)*.6px);transition:translate .25s ease-out}
+.look{translate:calc(var(--ex,0)*var(--r,6)*1px) calc(var(--ey,0)*var(--r,6)*1px);transition:translate .12s ease-out}
+.alive .tap,.find-tile,.stop{cursor:pointer}
+.tap,.find-tile,.ln,.chartbar,.door,.heart,.led,.flag,.signs,.stop{transform-box:fill-box;transform-origin:50% 100%}
+.alive .tap{transition:scale .25s var(--out)}.alive .tap:active{scale:.96}
+@media(hover:hover){.alive .tap:hover{scale:1.04}}
+.hello{animation:hello .6s calc(.15s + var(--i)*.09s) var(--out)}@keyframes hello{40%{translate:0 -10px}}
+.do-hop{animation:hop .6s var(--out)}@keyframes hop{30%{translate:0 -26px}60%{translate:0 0}78%{translate:0 -7px}}
+.do-shake{animation:shake .6s ease-in-out}@keyframes shake{20%{rotate:-6deg}40%{rotate:5deg}60%{rotate:-4deg}80%{rotate:2deg}}
+.do-kick{animation:kick .4s var(--out)}@keyframes kick{30%{translate:-10px 3px}}
+.do-fly{animation:fly 2.6s ease-in}@keyframes fly{60%{translate:14px -420px;opacity:1}61%{opacity:0}62%{translate:0 40px;opacity:0}100%{translate:0 0;opacity:1}}
+.do-grow .chartbar{animation:grow .8s var(--out)}@keyframes grow{from{transform:scaleY(.1)}60%{transform:scaleY(1.25)}}
+.do-spin .signs{transform-origin:50% 50%;animation:turn .9s var(--out)}@keyframes turn{to{transform:rotateY(720deg)}}
+/* effects on a whole drawing */
+.ln{transform-origin:0 50%}.act-type .ln{animation:write .5s var(--out) backwards}.act-type .ln:nth-of-type(2){animation-delay:.12s}.act-type .ln:nth-of-type(3){animation-delay:.24s}.act-type .ln:nth-of-type(4){animation-delay:.36s}.act-type .ln:nth-of-type(5){animation-delay:.48s}.act-type .ln:nth-of-type(6){animation-delay:.6s}@keyframes write{from{transform:scaleX(0)}}
+.page,.unlit,.weather,.smile,.happy,.quiet,.stars,.crater,.tick,.again,.fire{opacity:0;transition:opacity .3s}.on-run .page,.on-off .unlit,.on-chan .weather,.on-smile .smile,.on-idea .happy,.on-offair .quiet,.on-night :is(.stars,.crater),.is-right .tick,.is-wrong .again{opacity:1}
+.on-smile .straight,.on-idea .codey,.on-offair :is(.live-tag,.rec),.on-chan .live-tag,:is(.is-right,.is-wrong) .think{opacity:0;animation:none}
+.led{transition:fill .2s}.on-off .led{fill:#58487a!important}
+.steam{opacity:.75;pointer-events:none}.live .steam path{animation:steam 2.4s ease-in-out infinite}.steam path+path{animation-delay:.8s!important}.act-steam .steam path{animation-duration:.8s}@keyframes steam{0%{translate:0 12px;opacity:0}50%{opacity:1}to{translate:0 -14px;opacity:0}}
+.flash,.beam,.static,.night{pointer-events:none}.act-flash .flash{animation:flash .5s ease-out}.act-flick .static{animation:flash .35s steps(4)}@keyframes flash{from{opacity:.95}}
+.beam{transition:opacity .25s}.on-lamp .beam{opacity:.55}
+.hill,.orb,.heart,.studio,.skyline,.win,.night,.crater{transition:fill .4s,opacity .4s,translate .4s}.on-paint .hill{fill:#22804f}.on-paint .orb{fill:var(--coral);translate:-20px 4px}.on-dusk .skyline{fill:var(--ink)}.on-dusk .hill{fill:var(--rose)}.on-dusk .orb{fill:var(--sun);translate:-60px 6px}.on-like .heart{fill:#e23d3d;transform:scale(1.2)}.on-chan .studio{fill:#bfe7f8}
+.act-draw .pencil{animation:draw .9s ease-in-out}@keyframes draw{20%{translate:-30px 60px}40%{translate:0 40px}60%{translate:-40px 80px}80%{translate:-10px 60px}}
+.arm{transform-box:view-box!important;transform-origin:187px 178px!important}.arm:hover,.arm:active{scale:1!important}.act-lift .arm{animation:lift 1.8s ease-in-out}@keyframes lift{35%,60%{rotate:-24deg}}.arm.hello{animation:nod .8s .3s ease-in-out}@keyframes nod{50%{rotate:-6deg}}
+.act-shout .noise{animation:shout .3s 3}@keyframes shout{50%{translate:14px 0;opacity:.3}}.act-shout .chartbar{animation:grow .9s var(--out)}
+.live .ticker{animation:tick 5s linear infinite}@keyframes tick{50%{translate:100px 0}}
+.act-launch .rocket{animation:launch 2.4s cubic-bezier(.6,0,.7,1)}.act-launch .fire{animation:burn 2.4s linear}@keyframes launch{8%{translate:-3px 4px}14%{translate:3px 4px}55%{translate:0 -640px;opacity:1}56%{opacity:0}57%{translate:0 -160px;opacity:0;animation-timing-function:var(--out)}70%{opacity:1}100%{translate:0 0}}@keyframes burn{0%,90%{opacity:1}}
+.act-signal .waves path{animation:signal .5s 3}.act-signal .waves path+path{animation-delay:.18s}.live .waves path{animation:signal 2.2s infinite}.live .waves path+path{animation-delay:.3s}.act-signal.live .waves path{animation-duration:.45s}@keyframes signal{50%{opacity:.2}}
+.night{transition-duration:.6s}.on-night .night{opacity:1}.on-night .win{fill:var(--sun)}.on-night .orbit circle:first-child{fill:#fff}.on-night .cloud{opacity:.25}.cloud{transition:opacity .4s}
+.door{transition:transform .5s var(--out)}.door.l{transform-origin:0 50%}.door.r{transform-origin:100% 50%}.on-door .door{transform:scaleX(.12)}
+.act-drive .bus{animation:drive 3.4s ease-in-out}@keyframes drive{48%{translate:900px 0;opacity:1}49%{opacity:0}50%{translate:-420px 0;opacity:0}51%{opacity:1}100%{translate:0 0}}
+.roam{translate:calc(var(--x,0)*46px) 0;transition:translate .9s var(--out)}
+.swap>*{animation:swap .45s var(--out)}@keyframes swap{from{translate:0 40px;opacity:0}}
+/* joining a course */
+.walker{translate:calc(var(--at,0)*168px) 0;transition:translate .9s ease-in-out;pointer-events:none}.live .step{animation:bob .5s ease-in-out infinite}@keyframes bob{50%{translate:0 -4px}}
+.stop{transition:scale .3s var(--out)}.stop.here{scale:1.14}.stop .plate{transition:fill .3s}.stop.here .plate{fill:var(--violet)!important}
+.steps li{transition:scale .3s var(--out)}.steps li.here{scale:1.03}
+/* quick finder board */
+.find-tile{transform-origin:50% 50%;transition:scale .25s var(--out)}.find-tile:hover,.find-tile.picked{scale:1.1}
+.seeker{pointer-events:none;translate:calc(var(--walk,0)*1px) 0;transition:translate .6s var(--out)}.glass{transition:fill .3s}
+:is(.tile,.panel button,.jobs a):active svg:not(.ic){transform:scale(1.14) rotate(-4deg)}
+@media(prefers-reduced-motion:reduce){.alive .steam,.alive .steam path{opacity:.75}}

@@ -37,13 +37,13 @@
     <div><p class="eyebrow">Quick finder</p><h2>Find what you need</h2><p>Search services, courses, fees and portals, or narrow it down by who you are.</p>
       <svg class="seek" viewBox="0 0 400 300" aria-hidden="true">
         <path d="M196 180h10v120h-10zM350 180h10v120h-10z" fill="#34264a"/><path d="M152 20l242-4-3 172-237 4z" fill="var(--ink)"/>
-        <path d="M166 32h66v66h-66z" fill="var(--sky)"/><use href="#i-it" x="178" y="44" width="42" height="42"/><path d="M240 32h66v66h-66z" fill="var(--violet)"/><use href="#i-ai" x="252" y="44" width="42" height="42"/><path d="M314 32h66v66h-66z" fill="#fff"/><use href="#i-kids" x="326" y="44" width="42" height="42"/><path d="M166 106h66v66h-66z" fill="var(--rose)"/><use href="#i-media" x="178" y="118" width="42" height="42"/><path d="M240 106h66v66h-66z" fill="var(--leaf)"/><use href="#i-cast" x="252" y="118" width="42" height="42"/><path d="M314 106h66v66h-66z" fill="var(--coral)"/><use href="#i-mark" x="326" y="118" width="42" height="42"/>
-        <path d="M300 286h76v14h-76z" fill="var(--violet)"/><path d="M308 272h62v14h-62z" fill="var(--sun)"/><path d="M302 258h58v14h-58z" fill="var(--coral)"/><path d="M312 286h8v14h-8zM350 272h8v14h-8zM312 258h8v14h-8z" fill="#fff"/>
-        <path d="M22 60h9v9h-9zM124 26h9v9h-9z" fill="var(--sun)"/><path d="M56 34h9v9h-9z" fill="var(--rose)"/><path d="M96 70h9v9h-9zM10 112h9v9h-9z" fill="var(--sky)"/>
-        <g style="color:var(--sky)"><use href="#stand" x="34" y="116" width="72" height="185"/></g><path d="M46 288h23v12H46zM71 288h23v12H71z" fill="var(--violet)"/>
+        <g class="find-tile" data-find="Excel" data-icon="#i-it" data-c="--sky" data-walk="0"><path d="M166 32h66v66h-66z" fill="var(--sky)"/><use href="#i-it" x="178" y="44" width="42" height="42"/></g><g class="find-tile" data-find="AI" data-icon="#i-ai" data-c="--violet" data-walk="70"><path d="M240 32h66v66h-66z" fill="var(--violet)"/><use href="#i-ai" x="252" y="44" width="42" height="42"/></g><g class="find-tile" data-find="Kids" data-icon="#i-kids" data-c="--sun" data-walk="140"><path d="M314 32h66v66h-66z" fill="#fff"/><use href="#i-kids" x="326" y="44" width="42" height="42"/></g><g class="find-tile" data-find="Graphic design" data-icon="#i-media" data-c="--rose" data-walk="0"><path d="M166 106h66v66h-66z" fill="var(--rose)"/><use href="#i-media" x="178" y="118" width="42" height="42"/></g><g class="find-tile" data-find="YouTube" data-icon="#i-cast" data-c="--leaf" data-walk="70"><path d="M240 106h66v66h-66z" fill="var(--leaf)"/><use href="#i-cast" x="252" y="118" width="42" height="42"/></g><g class="find-tile" data-find="Marketing" data-icon="#i-mark" data-c="--coral" data-walk="140"><path d="M314 106h66v66h-66z" fill="var(--coral)"/><use href="#i-mark" x="326" y="118" width="42" height="42"/></g>
+        <g class="tap" data-do="hop"><path d="M300 286h76v14h-76z" fill="var(--violet)"/><path d="M308 272h62v14h-62z" fill="var(--sun)"/><path d="M302 258h58v14h-58z" fill="var(--coral)"/><path d="M312 286h8v14h-8zM350 272h8v14h-8zM312 258h8v14h-8z" fill="#fff"/></g>
+        <g class="p" style="--d:12"><path d="M22 60h9v9h-9zM124 26h9v9h-9z" fill="var(--sun)"/><path d="M56 34h9v9h-9z" fill="var(--rose)"/><path d="M96 70h9v9h-9zM10 112h9v9h-9z" fill="var(--sky)"/></g>
+        <g class="seeker"><g style="color:var(--sky)"><use href="#stand" x="34" y="116" width="72" height="185"/></g><path d="M46 288h23v12H46zM71 288h23v12H71z" fill="var(--violet)"/>
         <path d="m168 190-40 42" stroke="var(--ink)" stroke-width="15"/><path d="m168 190-9 9.500" stroke="var(--sun)" stroke-width="15"/>
-        <circle cx="203" cy="152" r="50" fill="var(--rose)"/><use href="#i-media" x="169" y="118" width="68" height="68"/><path d="M168 140q6-20 24-26" fill="none" stroke="#fff" stroke-width="6" opacity=".7"/><circle cx="203" cy="152" r="50" fill="none" stroke="var(--sun)" stroke-width="10"/>
-        <path d="m88 166 14-6 40 44-13 13z" fill="#1787ba"/><circle cx="140" cy="215" r="9.500" fill="#7a4527"/>
+        <circle class="glass" cx="203" cy="152" r="50" fill="var(--rose)"/><use id="glass" href="#i-media" x="169" y="118" width="68" height="68"/><path d="M168 140q6-20 24-26" fill="none" stroke="#fff" stroke-width="6" opacity=".7"/><circle cx="203" cy="152" r="50" fill="none" stroke="var(--sun)" stroke-width="10"/>
+        <path d="m88 166 14-6 40 44-13 13z" fill="#1787ba"/><circle cx="140" cy="215" r="9.500" fill="#7a4527"/></g>
       </svg></div>
     <div class="finder" id="finder">
       <div class="chips" role="group" aria-label="Who you are" hidden>
@@ -123,6 +123,7 @@
       <li><h3>Register</h3><p>Visit the hub, look around and complete your registration.</p></li>
       <li><h3>Start</h3><p>Come in on your first day and begin with practical work.</p></li>
     </ol>
+    <svg class="scene journey" viewBox="0 0 720 250" style="--c:var(--sun)" aria-hidden="true"><use href="#s-join"/></svg>
     <div class="acts"><a class="btn" href="contact.html">Send an enquiry</a><a class="btn white" href="tel:+2348145824216">Call 0814 582 4216</a><a class="more" href="admissions.html#fees">Fees and start dates{{arrow}}</a></div>
   </div>
 </section>
@@ -130,7 +131,8 @@
 <section class="cbt">
   <div class="wrap two">
     <div><p class="eyebrow">Computer-based tests</p><h2>Registered students get free internet and CBT training</h2><p>Sitting a computer-based test? Practise on a real screen until the format feels ordinary. It costs nothing extra once you are registered.</p>
-      <a class="btn" href="cbt.html">Try the longer test</a></div>
+      <a class="btn" href="cbt.html">Try the longer test</a>
+      <svg class="scene sitter" viewBox="0 0 480 280" aria-hidden="true"><use href="#s-cbt"/></svg></div>
     {{part:exam}}
   </div>
 </section>
