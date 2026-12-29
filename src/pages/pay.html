@@ -1,0 +1,33 @@
+<!--{"title":"Pay online | SB Creative Hub","description":"Pay an SB Creative Hub course fee, or pay for a confirmed booking, securely through Paystack.","crumb":"Pay online","eyebrow":"Payments","h1":"Pay online","lede":"Pay a course fee now, or pay for a booking once we have confirmed its price.","c":"var(--leaf)"}-->
+<section class="serve" id="pay">
+  <div class="wrap two paying">
+    <div class="sheet" id="pay-sheet">
+      <form id="pay-form">
+        <fieldset class="kinds"><legend>What are you paying for?</legend>
+          <label class="box"><input type="radio" name="kind" value="course" checked> A course</label>
+          <label class="box"><input type="radio" name="kind" value="booking"> A booking or job</label></fieldset>
+        <div data-kind="course"><label for="y-item">Course</label><select id="y-item" name="item">{{payOptions}}</select></div>
+        <div data-kind="booking" hidden><label for="y-ref">Booking reference</label><div class="find-ref"><input id="y-ref" name="booking" placeholder="SB-ABC234" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"><button class="btn" type="button" id="y-find">Find it</button></div></div>
+        <div id="y-sum" class="verdict" role="status"></div>
+        <label for="y-name">Your full name</label><input id="y-name" name="name" autocomplete="name" minlength="2" maxlength="120" required>
+        <div class="row"><div><label for="y-email">Email, for your Paystack receipt</label><input id="y-email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+          <div><label for="y-phone">Phone or WhatsApp number</label><input id="y-phone" name="phone" type="tel" autocomplete="tel" pattern="[0-9+\(\) \-]{7,20}" title="Digits only, for example 0803 000 0000" required></div></div>
+        <button class="btn" type="submit" id="y-go">Continue to Paystack</button>
+        <p id="y-error" class="pay-error" role="alert"></p>
+        <p class="hint">You finish the payment on Paystack's own page. We never see your card number. <a href="privacy.html">How we use your details</a></p>
+      </form>
+      <div id="pay-done" tabindex="-1" hidden></div>
+      <noscript><p>Please turn on JavaScript to pay online, or call 0814 582 4216.</p></noscript>
+    </div>
+    <div>
+      <h2>Before you pay</h2>
+      <ol class="how">
+        <li><strong>For a course</strong> The amount is the full fee for that course. Read about it on the <a href="programmes.html">programmes page</a>, and ask us for the next start date if you need it.</li>
+        <li><strong>For a booking or job</strong> <a href="services.html#book">Send your request</a> first. Once we confirm the price, your reference works here.</li>
+        <li><strong>After you pay</strong> You come back to this page to see that it went through. Our office is shown the payment too.</li>
+      </ol>
+      <p>Already a student and paying the rest of your fees? Your balance is in the <a href="portal/index.html">student portal</a>. For anything else, call <a href="tel:+2348145824216">0814 582 4216</a>.</p>
+    </div>
+  </div>
+</section>
+<script src="js/pay.js" defer></script>

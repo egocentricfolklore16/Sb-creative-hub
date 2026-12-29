@@ -269,7 +269,7 @@ if ($('#booking')) {
     const saving = fetch(API + '/rest/v1/bookings', { method: 'POST', keepalive: true, headers: { apikey: KEY, 'content-type': 'application/json', prefer: 'return=minimal' },
       body: JSON.stringify({ ref, service, on_date: f.date || null, start_time: space ? f.time : null, hours: space ? +f.hours : null, name, phone: f.phone.trim(), details: details || null }) }).then(r => r.ok, () => false);
     window.open(url, '_blank', 'noopener');
-    $('#sent-wa').href = url; $('#sent-ref').textContent = ref; $('#sent-note').textContent = 'Saving your request...';
+    $('#sent-wa').href = url; $('#sent-ref').textContent = ref; $('#sent-pay').href = 'pay.html?booking=' + ref; $('#sent-note').textContent = 'Saving your request...';
     form.hidden = true; $('#sent').hidden = false; $('#sent').focus({ preventScroll: true }); $('#sent').scrollIntoView({ block: 'center' });
     $('#sent-note').textContent = await saving ? 'Our office has your request. Send the WhatsApp message too, so we can reply to you there. Nothing is booked until we confirm.'
       : 'We only receive your request when you press send in WhatsApp. If WhatsApp did not open, use the button below or call 0814 582 4216.';

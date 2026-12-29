@@ -90,7 +90,7 @@ Teachers do **not** see fees, home addresses, dates of birth or guardian details
 
 | Not included | Why |
 |---|---|
-| Paying online by card | Needs a Paystack or Flutterwave business account. Can be added later without redesigning the fees tables. |
+| Paying online by card | Built as stage 10, through Paystack, for course fees and booked services on the website. Paying a student balance inside the portal is not built. |
 | Private chat between teachers and students | You have students under 18. Private messages need supervision rules first. Class announcements cover the need for now. |
 | A separate parent login | Version one stores guardian contacts only. A login can be added later. |
 | Live video lessons | Use Google Meet or Zoom and put the link in the timetable. |

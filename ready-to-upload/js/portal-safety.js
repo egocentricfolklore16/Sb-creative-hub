@@ -90,8 +90,8 @@ pages.person = async me => {
 // Every table, with the columns that put it in a fixed order.
 const TABLES = { profiles: 'id', profile_private: 'profile_id', user_roles: 'profile_id,role', students: 'profile_id', guardians: 'id', programmes: 'id', courses: 'id', classes: 'id', class_teachers: 'class_id,teacher_id', enrolments: 'id', class_sessions: 'id', attendance: 'session_id,student_id', announcements: 'id', calendar_events: 'id',
   materials: 'id', assignments: 'id', submissions: 'id', submission_marks: 'submission_id', assessments: 'id', scores: 'assessment_id,student_id', charges: 'id', payments: 'id', cbt_questions: 'id', cbt_tests: 'id', cbt_test_questions: 'test_id,question_id', cbt_attempts: 'id', cbt_answers: 'attempt_id,question_id', activity_log: 'id', bookings: 'id',
-  tasks: 'id', work_hours: 'id', leave_requests: 'id', help_requests: 'id', help_messages: 'id', payment_notices: 'id', certificates: 'id', student_notes: 'id' };
-const STAGE = { bookings: ['bookings'], tasks: ['tasks', 'work_hours', 'leave_requests', 'help_requests', 'help_messages', 'payment_notices', 'certificates', 'student_notes'] }; // added by stage8 and stage9: skipped until those have been run
+  tasks: 'id', work_hours: 'id', leave_requests: 'id', help_requests: 'id', help_messages: 'id', payment_notices: 'id', certificates: 'id', student_notes: 'id', online_payments: 'id' };
+const STAGE = { bookings: ['bookings'], tasks: ['tasks', 'work_hours', 'leave_requests', 'help_requests', 'help_messages', 'payment_notices', 'certificates', 'student_notes'], online_payments: ['online_payments'] }; // added by stages 8 to 10: skipped until those have been run
 async function allRecords() {
   const tables = {};
   const missing = (await Promise.all(Object.entries(STAGE).map(async ([t, all]) => isOff(await db.from(t).select('id').limit(1)) ? all : []))).flat();

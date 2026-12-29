@@ -15,6 +15,12 @@ const PROGS = JSON.parse(read('courses.json')), naira = n => '₦' + n.toLocaleS
 const link = about => `contact.html?about=${encodeURIComponent(about)}`;
 const cell = (label, v, about) => `<td data-l="${label}">${v ? esc(v) : `<a href="${link(about)}" aria-label="Ask us: ${label.toLowerCase()} for ${esc(about)}">Ask us</a>`}</td>`;
 const cheapest = p => Math.min(...p.courses.filter(c => c.fee).map(c => c.fee)), priced = p => p.courses.some(c => c.fee);
+// Course fees people can pay online. The id is what the payment function looks up, so it must never repeat.
+const payId = (p, c) => (p.id.slice(2) + '-' + title(c)).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90);
+const FOR_SALE = PROGS.flatMap(p => p.courses.filter(c => c.fee).map(c => ({ id: payId(p, c), name: title(c), kobo: c.fee * 100, p })));
+if (new Set(FOR_SALE.map(x => x.id)).size !== FOR_SALE.length) throw new Error('Two courses have the same name in one programme');
+const payLink = (p, c) => c.fee ? `<a class="pay" href="pay.html?item=${payId(p, c)}" aria-label="Pay online for ${esc(title(c))}">Pay online</a>` : '';
+const payOptions = '<option value="">Choose a course</option>' + PROGS.map(p => [p, FOR_SALE.filter(x => x.p === p)]).filter(([, l]) => l.length).map(([p, l]) => `<optgroup label="${esc(p.name)}">${l.map(x => `<option value="${x.id}" data-kobo="${x.kobo}">${esc(x.name)}, ${naira(x.kobo / 100)}</option>`).join('')}</optgroup>`).join('');
 const range = (list, show) => !list.length ? '' : list[0] === list.at(-1) ? show(list[0]) : `${show(list[0])} to ${show(list.at(-1))}`;
 const days = t => parseFloat(t) * (/week/.test(t) ? 7 : 30);
 const feeRange = p => range(p.courses.filter(c => c.fee).map(c => c.fee).sort((a, b) => a - b), naira);
@@ -25,7 +31,7 @@ const fees = '<table><thead><tr><th>Programme</th><th>Length</th><th>Fee per cou
 
 const courseName = c => { const more = c.name.slice(title(c).length + 2, -1); return `<a href="${link(title(c))}">${esc(title(c))}</a>${more ? `<small>${esc(more)}</small>` : ''}`; };
 const offer = p => priced(p)
-  ? `<table><thead><tr><th>Course</th><th>Length</th><th>Fee</th></tr></thead><tbody>${p.courses.map(c => `<tr><th scope="row">${courseName(c)}</th>${cell('Length', c.length, title(c))}${cell('Fee', c.fee && naira(c.fee), title(c))}</tr>`).join('')}</tbody></table>`
+  ? `<table><thead><tr><th>Course</th><th>Length</th><th>Fee</th></tr></thead><tbody>${p.courses.map(c => `<tr><th scope="row">${courseName(c)}</th>${cell('Length', c.length, title(c))}${cell('Fee', c.fee && naira(c.fee), title(c)).replace('</td>', payLink(p, c) + '</td>')}</tr>`).join('')}</tbody></table>`
   : `<ul>${p.courses.map(c => `<li>${courseName(c)}</li>`).join('')}</ul><p>Pick a course to ask us about its length and fee.</p>`;
 const ic = n => `<svg class="ic" aria-hidden="true"><use href="#ic-${n}"/></svg>`;
 const more = (href, text, cls = '') => `<a class="more${cls}" href="${href}">${text}${ic('arrow')}</a>`;
@@ -71,10 +77,29 @@ const focus = `<a class="lead" href="gallery.html#${lead.cat}">${shot(lead)}<spa
 
 // Services people can book: everything about them comes from src/services.json. An empty price says that we confirm it.
 const SERVICES = JSON.parse(read('services.json')), spacesList = SERVICES.filter(s => s.group === 'space'), jobsList = SERVICES.filter(s => s.group === 'job');
-const bookLink = s => `services.html?service=${s.id}#book`, price = s => s.price ? `<span class="price">${esc(s.price)}</span>` : '';
-const spaces = spacesList.map(s => `<a href="${bookLink(s)}"><img src="assets/photos/${s.photo}" alt="" loading="lazy" style="object-position:${s.pos}"><span class="label"><strong>${esc(s.name)}</strong><span>${esc(s.about)}</span>${price(s)}<em class="more">Book the ${esc(s.name.toLowerCase())}${ic('arrow')}</em></span></a>`).join('');
-const jobs = jobsList.map(s => `<a${s.dark ? ' class="dark"' : ''} href="${bookLink(s)}" style="--c:${s.colour}"><svg aria-hidden="true"><use href="#i-${s.icon}"/></svg><strong>${esc(s.name)}</strong><span>${esc(s.about)}</span>${price(s)}<em class="more">Ask for this${ic('arrow')}</em></a>`).join('');
+const bookLink = s => `services.html?service=${s.id}#book`, pageOf = s => `service-${s.id}.html`, price = s => s.price ? `<span class="price">${esc(s.price)}</span>` : '';
+const spaces = spacesList.map(s => `<a href="${pageOf(s)}"><img src="assets/photos/${s.photo}" alt="" loading="lazy" style="object-position:${s.pos}"><span class="label"><strong>${esc(s.name)}</strong><span>${esc(s.about)}</span>${price(s)}<em class="more">See the ${esc(s.name.toLowerCase())}${ic('arrow')}</em></span></a>`).join('');
+const jobs = jobsList.map(s => `<a${s.dark ? ' class="dark"' : ''} href="${pageOf(s)}" style="--c:${s.colour}"><svg aria-hidden="true"><use href="#i-${s.icon}"/></svg><strong>${esc(s.name)}</strong><span>${esc(s.about)}</span>${price(s)}<em class="more">How it helps you${ic('arrow')}</em></a>`).join('');
 const serviceOptions = '<option value="">Choose a service</option>' + [['Spaces', spacesList], ['Jobs we do for you', jobsList]].map(([t, list]) => `<optgroup label="${t}">${list.map(s => `<option value="${s.id}" data-group="${s.group}">${esc(s.name)}</option>`).join('')}</optgroup>`).join('');
+
+// One page for each service, from src/services.json: what it does for you, what you can ask for, how to pay, questions.
+const tick = '<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.500" aria-hidden="true"><path d="m4 10.500 4 4 8-9"/></svg>';
+const servicePage = s => {
+  const space = s.group === 'space', others = SERVICES.filter(o => o !== s && o.group === s.group).concat(SERVICES.filter(o => o.group !== s.group)).slice(0, 3);
+  const meta = { title: `${esc(s.name)} | SB Creative Hub`, description: esc(s.about), crumb: esc(s.name), parent: ['Services', 'services.html'], eyebrow: space ? 'Book a space' : 'Hire our team', h1: esc(s.name), lede: esc(s.lede), c: s.colour || 'var(--sun)', dark: !!s.dark, ...(s.photo ? { photo: 'photos/' + s.photo, pos: s.pos } : {}) };
+  const steps = [[space ? 'Send your date and time' : 'Tell us what you need', 'Fill in the booking form. You get a reference that starts with SB.'], ['We confirm the price', space ? 'We check that the time is free and tell you the cost on WhatsApp.' : 'We read your request and give you a price on WhatsApp before any work starts.'], ['Pay online yourself', 'Use the link we send, or type your reference on our payment page. Paystack takes the payment securely.'], [space ? 'Come in' : 'We start', space ? 'Your time is held for you. Arrive ready to begin.' : 'We begin the work and keep in touch with you on WhatsApp.']];
+  return `<!--${JSON.stringify(meta)}-->
+<section class="serve" id="help"><div class="wrap"><div class="intro"><h2>How it helps you</h2><p>${esc(s.about)}</p></div>
+  <div class="helps" style="--c:${s.colour || 'var(--sun)'}">${s.helps.map(([t, x]) => `<div><h3>${esc(t)}</h3><p>${esc(x)}</p></div>`).join('')}</div>
+  <div class="acts"><a class="btn" href="${bookLink(s)}">${space ? 'Book the ' + esc(s.name.toLowerCase()) : 'Ask for this service'}</a><a class="more" href="pay.html?booking=">I have a price and want to pay${ic('arrow')}</a></div></div></section>
+<section class="serve soft" id="get"><div class="wrap lists"><div><h2>${space ? 'What people use it for' : 'What you can ask for'}</h2><ul class="ticks">${s.gets.map(x => `<li>${tick}${esc(x)}</li>`).join('')}</ul></div>
+  <div><h2>What to have ready</h2><ul class="ticks">${s.ready.map(x => `<li>${tick}${esc(x)}</li>`).join('')}</ul></div></div></section>
+<section class="booknow" id="how"><div class="wrap two"><div><p class="eyebrow">Booking and payment</p><h2>From request to paid, in four steps</h2><ol class="how">${steps.map(([t, x]) => `<li><strong>${t}</strong> ${x}</li>`).join('')}</ol></div>
+  <div class="sheet"><h2>What does it cost?</h2>${s.price ? `<p class="cost">${esc(s.price)}</p>` : ''}<p>${space ? 'It depends on how long you need and what you are doing.' : 'It depends on the size of the job.'} Send a request and we will give you an exact price. You pay only after you have seen it.</p><div class="acts"><a class="btn" href="${bookLink(s)}">Get my price</a></div><p>Prefer to talk? Call <a href="tel:+2348145824216">0814 582 4216</a>.</p></div></div></section>
+<section class="serve" id="questions"><div class="wrap"><div class="faq"><h2>Questions people ask</h2>${[...s.ask, ['How do I pay?', 'Online through Paystack, once we have confirmed your price. Paystack shows you the ways you can pay. We never see your card number.', 'pay.html']].map(([q, x, u], i) => `<details${i ? '' : ' open'}><summary>${esc(q)}</summary><p>${esc(x)}${u ? ` <a href="${u}">${u === 'pay.html' ? 'Open the payment page' : 'See more'}</a>` : ''}</p></details>`).join('')}</div>
+  <h2 class="also">Other things we do</h2><div class="jobs">${others.map(o => `<a${o.dark ? ' class="dark"' : ''} href="${pageOf(o)}" style="--c:${o.colour || 'var(--sun)'}"><svg aria-hidden="true"><use href="#i-${o.icon}"/></svg><strong>${esc(o.name)}</strong><span>${esc(o.about)}</span><em class="more">How it helps you${ic('arrow')}</em></a>`).join('')}</div></div></section>
+`;
+};
 
 const options = `<optgroup label="Our services">${SERVICES.map(s => `<option>${esc(s.name)}</option>`).join('')}</optgroup>` + PROGS.map(p => `<optgroup label="${esc(p.name)}"><option value="${esc(p.name)}">${esc(p.short)}: help me choose</option>${p.courses.map(c => `<option>${esc(title(c))}</option>`).join('')}</optgroup>`).join('');
 
@@ -96,15 +121,15 @@ const NAV = [
     ['Find us', [['Contact and enquiries', 'contact.html'], ['Map and directions', 'contact.html#map'], ['Call 0814 582 4216', 'tel:+2348145824216']]]],
     card: ['workspace-01.webp', 'Inside the hub', 'Tour the workspace, studio and training room.', 'facilities.html'] },
   { key: 'services', label: 'Services', cols: [
-    ['Book a space', spacesList.map(s => [esc(s.name), bookLink(s)])],
-    ['Hire our team', jobsList.slice(0, 4).map(s => [esc(s.name), bookLink(s)])], ['More we do', jobsList.slice(4).map(s => [esc(s.name), bookLink(s)])]],
-    note: ['Book in three steps', 'Fill in the form, press send in WhatsApp, and we confirm the price and time.', 'Book a service', 'services.html#book'] },
+    ['Book a space', [...spacesList.map(s => [esc(s.name), pageOf(s)]), ['Pay for a booking', 'pay.html?booking=']]],
+    ['Hire our team', jobsList.slice(0, 4).map(s => [esc(s.name), pageOf(s)])], ['More we do', jobsList.slice(4).map(s => [esc(s.name), pageOf(s)])]],
+    note: ['Book, then pay online', 'Fill in the form, we confirm the price and time, and you pay with your reference.', 'Book a service', 'services.html#book'] },
   { key: 'programmes', label: 'Programmes', wide: ['Programmes', PROGS.map(p => [esc(p.name), `programmes.html#${p.id}`, p.courses.length, p.colour])], cols: [
     ['Choosing', [['All programmes', 'programmes.html'], ['Fees and start dates', 'admissions.html#fees'], ['Help me choose', 'contact.html']]],
     ['Learning tools', [['CBT practice test', 'cbt.html'], ['Student portal', PORTAL_HOME], ['Check a certificate', 'verify.html']]]] },
   { key: 'admissions', label: 'Admissions', cols: [
     ['How to join', [['Four steps to register', 'admissions.html#steps'], ['Fees and start dates', 'admissions.html#fees'], ['Free for students', 'admissions.html#free'], ['Questions people ask', 'admissions.html#questions']]],
-    ['Next step', [['Send an enquiry', 'contact.html#enquire'], ['Visit the hub', 'contact.html#map'], ['Register a child', 'programmes.html#p-kids']]]],
+    ['Next step', [['Send an enquiry', 'contact.html#enquire'], ['Pay a course fee', 'pay.html'], ['Visit the hub', 'contact.html#map'], ['Register a child', 'programmes.html#p-kids']]]],
     note: ['Join a course in four steps', 'Send a message, choose your course, come and see us, and start.', 'Send an enquiry', 'contact.html#enquire'] },
   { key: 'facilities', label: 'Facilities' }, { key: 'gallery', label: 'Gallery' }, { key: 'cbt', label: 'CBT practice' }];
 const a = ([t, href, n, c]) => `<a href="${href}">${c ? `<span><i style="--c:${c}"></i>${t}</span>` : t}${n ? `<small>${n} courses</small>` : ''}</a>`;
@@ -119,7 +144,7 @@ const menu = name => NAV.filter(m => m.cols).map(m => `<details><summary>${m.lab
 
 // ---- Search: src/finder.json lists the places people look for; every course is added to it ----
 const FIND = JSON.parse(read('finder.json')).map(f => ({ t: f.title, k: f.kind, u: f.url, w: f.who, x: f.words || '' }));
-for (const s of SERVICES) FIND.push({ t: s.name, k: s.group === 'space' ? 'Space to book' : 'Service', u: bookLink(s), w: ['client'], x: `${s.words} book hire ${s.about}` });
+for (const s of SERVICES) FIND.push({ t: s.name, k: s.group === 'space' ? 'Space to book' : 'Service', u: pageOf(s), w: ['client'], x: `${s.words} book hire ${s.about}` });
 for (const p of PROGS) {
   const kids = p.id === 'p-kids', who = kids ? ['parent'] : ['new'];
   FIND.push({ t: p.name, k: `Programme, ${summary(p)}`, u: `programmes.html#${p.id}`, w: who, x: p.about });
@@ -133,7 +158,7 @@ const finder = FIND.slice(0, 6).map(found).join('');
 const SIDES = { about: ['About the hub', [['About us', 'about'], ['Facilities', 'facilities'], ['Gallery', 'gallery'], ['Contact', 'contact'], ['Privacy notice', 'privacy']]],
   study: ['Study with us', [['Programmes', 'programmes'], ['Admissions and fees', 'admissions'], ['CBT practice', 'cbt'], ['Contact', 'contact']]] };
 const banner = m => !m.h1 ? '' : `<section class="banner${m.cutout ? ' cut' : ''}${m.dark ? ' dark' : ''}" style="--c:${m.c}"><div class="wrap">
-  <div><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">${m.crumb}</span></nav>
+  <div><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span>${m.parent ? `<a href="${m.parent[1]}">${m.parent[0]}</a><span aria-hidden="true">/</span>` : ''}<span aria-current="page">${m.crumb}</span></nav>
   <p class="eyebrow">${m.eyebrow}</p><h1>${m.h1}</h1><p class="lede">${m.lede}</p>${m.jump ? jump : ''}</div>${m.photo ? `<img src="assets/${m.photo}" alt="" style="object-position:${m.pos || '50% 30%'}">` : ''}</div>${m.strip ? `<svg class="strip" viewBox="0 58 720 282" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><use href="#${m.strip}"/></svg>` : ''}</section>\n`;
 const aside = (m, name, body) => {
   if (!m.side) return body;
@@ -146,17 +171,19 @@ const aside = (m, name, body) => {
 ${body}
 </div></div></div>`;
 };
-const FILL = { spaces, jobs, serviceOptions, team, fees, programmes, panels, figures, starterFacts, focus, finder, options, arrow: ic('arrow'), courseCount: all.length };
+const FILL = { spaces, jobs, serviceOptions, team, fees, payOptions, programmes, panels, figures, starterFacts, focus, finder, options, arrow: ic('arrow'), courseCount: all.length };
 
-for (const file of fs.readdirSync(__dirname + '/src/pages')) {
-  const name = file.replace('.html', '');
-  let body = read('pages/' + file);
+const SOURCES = [...fs.readdirSync(__dirname + '/src/pages').map(f => [f, read('pages/' + f)]), ...SERVICES.map(s => [pageOf(s), servicePage(s)])];
+exports.PAGES = SOURCES.map(([f]) => f);
+for (const [file, source] of SOURCES) {
+  const name = file.replace('.html', ''), menuKey = name.startsWith('service-') ? 'services' : name;
+  let body = source;
   const meta = JSON.parse(body.match(/^<!--(\{.*?\})-->/s)[1]);
   const fill = t => t.replace(/\{\{part:([\w-]+)\}\}/g, (_, p) => read(`parts/${p}.html`)).replace(/\{\{(\w+)\}\}/g, (whole, k) => FILL[k] ?? whole);
   body = fill(banner(meta)) + aside(meta, name, fill(body.replace(/^<!--.*?-->\s*/s, '')).trim());
   let page = fill(layout)
     .replaceAll('{{title}}', meta.title).replaceAll('{{description}}', meta.description)
-    .replace('{{nav}}', () => nav(name)).replace('{{menu}}', () => menu(name))
+    .replace('{{nav}}', () => nav(menuKey)).replace('{{menu}}', () => menu(menuKey))
     .replace('{{head}}', () => head(name, meta))
     .replace('{{drawings}}', () => name === 'gallery' || /href="#[ias]-/.test(body) ? drawings : '').replace('{{body}}', () => body);
   // The 404 page is shown at any address, so its links must start from the top of the site.
@@ -202,3 +229,17 @@ for (const [file, [page, role]] of Object.entries(PORTAL)) {
 `);
 }
 console.log('built portal');
+
+// The same course fees, for the database. Paste this file in Supabase whenever a fee changes: the payment function charges only what is in there.
+const q = t => "'" + t.replace(/'/g, "''") + "'";
+const prices = `-- Made by build.js from src/courses.json. Do not edit. Run it in Supabase after stage 10, and again whenever a course fee changes.
+begin;
+update public.pay_items set on_sale = false;
+insert into public.pay_items(id, name, amount) values
+${FOR_SALE.map(x => `  (${q(x.id)}, ${q(x.name)}, ${x.kobo})`).join(',\n')}
+on conflict (id) do update set name = excluded.name, amount = excluded.amount, on_sale = true;
+commit;
+`;
+fs.writeFileSync(__dirname + '/supabase/course-prices.sql', prices);
+fs.writeFileSync(__dirname + '/supabase/run-stage10.sql', '-- RUN THIS ONE FILE, ONCE. It is stage 10 (online payments) and the course fees together. Made by build.js. Do not edit.\n-- If anything fails, nothing is changed.\nbegin;\n' + read('../supabase/migrations/stage10_online_payments.sql') + '\n' + prices.replace(/^(begin|commit);\n/gm, '') + 'commit;\n');
+console.log('built course prices for the database');

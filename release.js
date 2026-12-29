@@ -2,11 +2,10 @@
 // It rebuilds the pages, copies only the public files into "ready-to-upload", checks them, and lists what is still missing.
 // It does not send anything anywhere.
 const fs = require('fs'), path = require('path');
-require('./build.js');
+const { PAGES: pages } = require('./build.js');
 const OUT = path.join(__dirname, 'ready-to-upload'), site = JSON.parse(fs.readFileSync(__dirname + '/src/site.json', 'utf8'));
 const API = 'https://ucahgvjnblbnykimaxet.supabase.co', domain = site.domain.replace(/^https?:\/\/|\/$/g, '');
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT);
-const pages = fs.readdirSync(__dirname + '/src/pages');
 for (const f of pages) fs.copyFileSync(path.join(__dirname, f), path.join(OUT, f));
 for (const d of ['assets', 'css', 'js', 'portal']) fs.cpSync(path.join(__dirname, d), path.join(OUT, d), { recursive: true, filter: f => path.basename(f) !== 'Gna0F3toTpXbrdd7i2F5pg.mp4' }); // the full-size original of hub-film.mp4, which no page uses
 

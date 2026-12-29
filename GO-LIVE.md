@@ -42,6 +42,19 @@ Do this after the bookings step above. Until it is done, the new pages say "not 
 - [ ] In **Edge Functions**, open **people**, replace its code with [index.ts](supabase/functions/people/index.ts) and deploy it. Without this, the portal refuses to create staff accounts.
 - [ ] In the portal, open **Staff**, then **Register someone**, and create a test staff account. Sign in as that person and look round.
 
+### Switch on online payments
+
+Do this after the staff portal step above. Use Paystack's **test** key first, so no real money moves.
+
+- [ ] In Supabase, open project `ucahgvjnblbnykimaxet`, then **SQL Editor**. Paste everything in [run-stage10.sql](supabase/run-stage10.sql) and press **Run**, once. It adds the payment tables and the course fees. If it reports an error, nothing was changed: send me the message.
+- [ ] In **Edge Functions**, **Secrets**: check that your Paystack **secret** key (it starts with `sk_test_` or `sk_live_`) is saved in this same project, with the name `PAYSTACK_SECRET_KEY`. Never put it in the website or in this chat.
+- [ ] In **Edge Functions**, create a function named exactly `paystack`, paste in [index.ts](supabase/functions/paystack/index.ts), turn **Verify JWT off**, and deploy it.
+- [ ] In Paystack, **Settings**, **API Keys & Webhooks**: set the webhook address to `https://ucahgvjnblbnykimaxet.supabase.co/functions/v1/paystack`. Paystack keeps one address for test and one for live. **If another app already uses this Paystack account, do not replace its address: tell me first.**
+- [ ] Try it: pay a course fee with a Paystack test card, then look in the portal under **Fees**. Then send a booking, accept it at a price under **Bookings**, and pay it with its reference.
+- [ ] When the website is online and the test works, replace the test key with the live key, set the live webhook, and make one small real payment.
+
+When a course fee changes: change it in `src/courses.json`, run `node release.js`, paste [course-prices.sql](supabase/course-prices.sql) in the SQL Editor and run it, then upload the website.
+
 ### Email sending
 
 Supabase's own email only reaches your own team, two messages an hour. To let people reset their password by email you need a sending service, such as Resend, Brevo or Amazon SES. This can wait: until then the office gives new passwords.

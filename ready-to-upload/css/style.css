@@ -517,3 +517,17 @@ form .btn{margin-top:22px}.hint{margin-top:10px;font-size:14.5px;color:var(--mut
 :is(.tile,.panel button,.jobs a):active svg:not(.ic){transform:scale(1.14) rotate(-4deg)}
 @media(prefers-reduced-motion:reduce){.alive .steam,.alive .steam path{opacity:.75}}
 .verdict:not(:empty){margin-top:24px;padding:18px 22px;background:#f4f1f8;border-left:8px solid var(--mute)}.verdict.yes{background:#e4f5e9;border-color:#1d7a3e}.verdict.no{background:#fde7e5;border-color:#b3261e}.verdict p{margin-top:6px}
+
+/* ---- service pages and paying online ---- */
+.helps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px clamp(24px,3vw,48px);margin-bottom:36px}.helps>div{border-top:10px solid var(--c);padding-top:20px}
+.helps h3{font-size:clamp(24px,2.1vw,30px);line-height:1.12}.helps p{margin-top:10px;color:var(--mute)}
+.lists{display:grid;grid-template-columns:1fr 1fr;gap:48px clamp(40px,6vw,90px)}.ticks{margin-top:22px;border-top:3px solid var(--ink)}.ticks li{display:grid;grid-template-columns:22px 1fr;gap:14px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line);font-weight:600}.ticks .ic{width:20px;height:20px;margin-top:3px;color:#1d7a3e}
+.also{margin:clamp(48px,6vw,80px) 0 26px}.booknow .sheet h2{font-size:clamp(28px,2.8vw,40px)}.booknow .sheet>p{margin-top:14px}.cost{font:800 30px/1.1 var(--brand)}
+.pay{display:block;margin-top:2px;font-size:15px}
+.paying{align-items:start}#pay-sheet{border:1px solid var(--line);clip-path:none}.kinds{border:0;padding:0;margin:16px 0 0;display:flex;flex-wrap:wrap;gap:10px}.kinds legend{font:700 21px/1.25 var(--brand);margin-bottom:12px;padding:0}
+.kinds .box{display:flex;align-items:center;gap:10px;flex:1 1 180px;min-height:52px;padding:10px 16px;border:1px solid #8d829c;font-weight:600;cursor:pointer}.kinds .box:has(:checked){border-color:var(--violet);box-shadow:inset 0 0 0 1px var(--violet)}.kinds .box input{flex:none;width:20px;min-height:0;height:20px;padding:0;accent-color:var(--violet)}
+[data-kind]:not([hidden]){display:grid}.find-ref{display:flex;gap:10px}.find-ref input{min-width:0;flex:1}.find-ref .btn{margin:0;flex:none}
+.pay-error:not(:empty){margin-top:14px;padding:12px 16px;background:#fde7e5;border-left:8px solid #b3261e;font-weight:600}
+#pay-done:focus{outline:0}#pay-done h2{font-size:clamp(30px,3vw,42px)}#pay-done p{margin-top:14px;overflow-wrap:anywhere}#pay-done .btn.white{background:var(--soft)}#pay-done .btn.white:hover{background:var(--violet)}
+@media(max-width:860px){.helps,.lists{grid-template-columns:1fr}}
+@media print{body:has(#pay-done:not([hidden])) :is(.util,.top,footer,.banner,.paying>div:last-child,#pay-done .acts){display:none}}
