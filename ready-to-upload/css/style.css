@@ -309,6 +309,8 @@ footer{background:var(--deep);color:#d9d1e8;font-size:15px}
 .cols{display:grid;grid-template-columns:1.9fr 1fr 1fr 1fr 1.35fr;gap:36px clamp(24px,3vw,44px);padding-block:52px}
 .who img{width:190px;margin-bottom:22px}.who p{max-width:20em}.who .eyebrow{margin:14px 0 4px}
 .cols .eyebrow{margin-bottom:10px}.cols nav a{display:block;padding:6px 0;text-decoration:none}.cols a:hover{color:var(--gold)}.who a:not(.more){text-decoration:none;display:inline-block;padding:3px 0}
+/* The contact page already shows the full map, so its footer leaves it out. "Get directions" is in the address column. */
+footer .map{height:300px;margin-bottom:52px}footer .map .btn,main:has(.map)~footer .map{display:none}
 .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:22px 34px;border-top:1px solid rgb(255 255 255/.14);font-size:14px}
 
 /* ---- inner pages ---- */
